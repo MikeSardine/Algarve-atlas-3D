@@ -108,7 +108,7 @@ ul.src{list-style:none;padding:0;margin:0 0 8px}ul.src li{padding:7px 0;border-b
  <button class="tog" data-l="emg" aria-pressed="false"><span class="dot" style="color:#5b8cff"></span>Polícia, bombeiros, hospitais<span class="n" id="nEmg">—</span></button>
  <button class="tog" data-l="web" aria-pressed="true"><span class="dot" style="color:#f2f7ff"></span>Webcams de praia<span class="n">10</span></button>
  <button class="tog" data-l="sat" aria-pressed="false"><span class="dot" style="color:#9ccf8a"></span>Satélite<span class="n">Esri</span></button>
- <button class="tog" data-l="ter" aria-pressed="false"><span class="dot" style="color:#c9a27a"></span>Relevo 3D<span class="n">Monchique, Caldeirão</span></button>
+ <button class="tog" data-l="ter" aria-pressed="true"><span class="dot" style="color:#c9a27a"></span>Relevo 3D<span class="n">Monchique, Caldeirão</span></button>
  <button class="tog" data-l="al" aria-pressed="true"><span class="dot" style="color:#ffb84d"></span>Alojamento local<span class="n" id="nAL">—</span></button>
  <button id="bOsm" style="width:100%;margin-top:4px">Carregar edifícios OSM detalhados na vista</button>
  <h2>Alojamento local</h2>
@@ -181,14 +181,17 @@ const map=new maplibregl.Map({container:'map',center:[-8.2,37.12],zoom:9.3,pitch
   },
  layers:[{id:'bg',type:'background',paint:{'background-color':'#05080c'}},
   {id:'dark',type:'raster',source:'dark',paint:{'raster-opacity':.95}},
-  {id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},paint:{'raster-saturation':-.55,'raster-brightness-max':.62,'raster-contrast':.1}}]}
+  {id:'sat',type:'raster',source:'sat',layout:{visibility:'none'},paint:{'raster-saturation':-.18,'raster-brightness-max':.82,'raster-brightness-min':.04,'raster-contrast':.05}}]}
 });
-map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
+window.__m=map;map.addControl(new maplibregl.NavigationControl({visualizePitch:true}),'bottom-right');
 
 const EMPTY={type:'FeatureCollection',features:[]};
 map.on('load',()=>{
  map.addSource('omt',{type:'vector',url:'https://tiles.openfreemap.org/planet',attribution:'OpenFreeMap © OpenMapTiles'});
  map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14});
+ map.addLayer({id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':.45,'hillshade-shadow-color':'rgba(2,6,10,.55)','hillshade-highlight-color':'rgba(120,180,205,.22)','hillshade-accent-color':'rgba(10,26,36,.4)'}});
+ try{map.setTerrain({source:'dem',exaggeration:1.3})}catch(e){}
+ try{map.setSky({'sky-color':'#0a1826','sky-horizon-blend':.6,'horizon-color':'#2f5468','horizon-fog-blend':.55,'fog-color':'#070e16','fog-ground-blend':.55,'atmosphere-blend':['interpolate',['linear'],['zoom'],4,.9,11,.45,14,.12]})}catch(e){}
  map.addLayer({id:'bld',type:'fill-extrusion',source:'omt','source-layer':'building',minzoom:13,filter:['!=',['get','hide_3d'],true],
   paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],4],0,'#16242e',8,'#22394a',18,'#34607a',40,'#5aa3c2',80,'#b6f2ff'],
    'fill-extrusion-height':['interpolate',['linear'],['zoom'],13,0,14.5,['coalesce',['get','render_height'],4]],
@@ -211,6 +214,7 @@ map.on('load',()=>{
  map.addLayer({id:'al-pt',type:'circle',source:'al',minzoom:11.5,filter:['!',['has','point_count']],paint:{'circle-color':['get','col'],'circle-radius':4.4,'circle-stroke-color':'#05080c','circle-stroke-width':1.2}});
  map.addLayer({id:'labels',type:'raster',source:'labels',paint:{'raster-opacity':.85}});
  vis('spd',false);vis('emg',false);
+ document.querySelector('.tog[data-l=ter]')?.setAttribute('aria-pressed','true');
  setWeb();loadCams();loadAL();
  map.on('mousemove',e=>{$('co').textContent=`${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)} · z${map.getZoom().toFixed(1)} · ${Math.round(map.getPitch())}°`});
  for(const l of ['al-pt','al-cl','bld','osmb','cam-pt','cone-fill','spd-pt','emg-pt','web-pt'])map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer'),map.on('mouseleave',l,()=>map.getCanvas().style.cursor='');
@@ -495,7 +499,7 @@ document.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
  if(l==='bld'){vis('bld',on);vis('osmb',on)}
  else if(l==='cam'){for(const x of['cam','cone'])vis(x,on)}
  else if(l==='sat'){vis('sat',on);vis('dark',!on)}
- else if(l==='ter')map.setTerrain(on?{source:'dem',exaggeration:1.4}:null);
+ else if(l==='ter'){try{map.setTerrain(on?{source:'dem',exaggeration:1.3}:null)}catch(e){}vis('hill',on)}
  else{vis(l,on);
   if(on&&l==='spd')loadPts('spd',`[out:json][timeout:60];(node["highway"="speed_camera"](${BBOX});node["enforcement"="maxspeed"](${BBOX}););out;`,()=>'#ff4d4d','nSpd');
   if(on&&l==='emg')loadPts('emg',`[out:json][timeout:60];nwr["amenity"~"^(police|fire_station|hospital)$"](${BBOX});out center tags;`,t=>t.amenity==='police'?'#5b8cff':t.amenity==='fire_station'?'#ff5a36':'#4fe08a','nEmg')}
