@@ -175,8 +175,8 @@ function parseDir(v){if(v==null)return null;v=String(v).trim().toUpperCase().spl
 const map=new maplibregl.Map({container:'map',center:[-8.2,37.12],zoom:9.3,pitch:50,bearing:-12,maxPitch:80,
  maxBounds:[[-9.6,36.6],[-6.9,37.9]],attributionControl:{compact:true},
  style:{version:8,sources:{
-  dark:{type:'raster',tiles:['a','b','c'].map(s=>`https://${s}.basemaps.cartocdn.com/dark_nolabels/{z}/{x}/{y}@2x.png`),tileSize:256,attribution:'© OpenStreetMap © CARTO'},
-  labels:{type:'raster',tiles:['a','b','c'].map(s=>`https://${s}.basemaps.cartocdn.com/dark_only_labels/{z}/{x}/{y}@2x.png`),tileSize:256},
+  dark:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:16,attribution:'© OpenStreetMap, Esri'},
+  labels:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:16},
   sat:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19,attribution:'Esri, Maxar'},
   },
  layers:[{id:'bg',type:'background',paint:{'background-color':'#05080c'}},
