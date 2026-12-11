@@ -131,6 +131,7 @@ ul.src{list-style:none;padding:0;margin:0 0 8px}ul.src li{padding:7px 0;border-b
  <button class="tog ic" data-l="al" aria-pressed="true" title="Alojamento local" aria-label="Alojamento local" style="--dot:#ffb84d"><span class="ic-svg" data-ic="hotel"></span><span class="n" id="nAL"></span></button>
  <button class="tog ic" data-l="emg" aria-pressed="false" title="Polícia, bombeiros, hospitais" aria-label="Emergência" style="--dot:#5b8cff"><span class="ic-svg" data-ic="emergency"></span><span class="n" id="nEmg"></span></button>
  <button class="tog ic" data-l="spd" aria-pressed="false" title="Radares de velocidade" aria-label="Radares" style="--dot:#ff4d4d"><span class="ic-svg" data-ic="speed"></span><span class="n" id="nSpd"></span></button>
+ <button class="tog ic" data-l="trp" aria-pressed="false" title="Transportes públicos (paragens e estações)" aria-label="Transportes" style="--dot:#4fd1a1"><span class="ic-svg" data-ic="directions_bus"></span><span class="n" id="nTrp"></span></button>
  <button class="tog ic" data-l="web" aria-pressed="true" title="Webcams de praia" aria-label="Webcams" style="--dot:#f2f7ff"><span class="ic-svg" data-ic="photo_camera"></span><span class="n">10</span></button>
 </nav>
 
@@ -230,7 +231,8 @@ const ICONS={
  satellite_alt:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 2.6 3 15.4 0 18M12 3C9 5.6 9 18.4 12 21"/>',
  '360':'<path d="M21 3v5h-5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M3 21v-5h5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/>',
  layers:'<polygon points="12 2.5 2.5 7.2 12 11.9 21.5 7.2 12 2.5"/><polyline points="2.5 12 12 16.7 21.5 12"/><polyline points="2.5 16.8 12 21.5 21.5 16.8"/>',
- close:'<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>'
+ close:'<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
+ directions_bus:'<path d="M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11"/><path d="M4 11h16"/><path d="M4 17h16"/><path d="M7 21v-2M17 21v-2"/><circle cx="8" cy="14.2" r=".7" fill="currentColor"/><circle cx="16" cy="14.2" r=".7" fill="currentColor"/>'
 };
 document.querySelectorAll('.ic-svg[data-ic]').forEach(e=>{e.innerHTML=SVG(ICONS[e.dataset.ic]||'')});
 
@@ -279,7 +281,7 @@ map.on('load',()=>{
   paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],4],0,'#16242e',8,'#22394a',18,'#34607a',40,'#5aa3c2',80,'#b6f2ff'],
    'fill-extrusion-height':['interpolate',['linear'],['zoom'],13,0,14.5,['coalesce',['get','render_height'],4]],
    'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9,'fill-extrusion-vertical-gradient':true}});
- for(const id of ['osmb','sel','cone','cam','spd','emg','web'])map.addSource(id,{type:'geojson',data:EMPTY});
+ for(const id of ['osmb','sel','cone','cam','spd','emg','web','trp'])map.addSource(id,{type:'geojson',data:EMPTY});
  map.addLayer({id:'osmb',type:'fill-extrusion',source:'osmb',paint:{'fill-extrusion-color':['interpolate',['linear'],['get','h'],0,'#1c3140',10,'#2f5a73',30,'#62b0d0',60,'#c3f5ff'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.92}});
  map.addLayer({id:'cone-fill',type:'fill',source:'cone',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':['get','col'],'fill-opacity':['case',['==',['get','unk'],1],.04,.09]}});
  map.addLayer({id:'cone-vol',type:'fill-extrusion',source:'cone',filter:['==',['get','ring'],1],minzoom:15,paint:{'fill-extrusion-color':['get','col'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.12}});
@@ -287,7 +289,7 @@ map.on('load',()=>{
  map.addLayer({id:'cone-lineu',type:'line',source:'cone',filter:['all',['==',['get','ring'],1],['==',['get','unk'],1]],paint:{'line-color':['get','col'],'line-width':1,'line-opacity':.5,'line-dasharray':[2,2]}});
  map.addLayer({id:'sel',type:'fill-extrusion',source:'sel',paint:{'fill-extrusion-color':['case',['==',['get','i'],-99],'#fff',['get','c']],'fill-extrusion-height':['get','top'],'fill-extrusion-base':['get','base'],'fill-extrusion-opacity':.96}});
  const glow=(id,src,col,r)=>{map.addLayer({id:id+'-g',type:'circle',source:src,paint:{'circle-color':col,'circle-radius':r*2.6,'circle-blur':1,'circle-opacity':.55}});map.addLayer({id:id+'-pt',type:'circle',source:src,paint:{'circle-color':col,'circle-radius':r,'circle-stroke-color':'#05080c','circle-stroke-width':1.2}})};
- glow('cam','cam',['get','col'],3.6);glow('spd','spd','#ff4d4d',4.5);glow('emg','emg',['get','col'],5);glow('web','web','#f2f7ff',5.5);
+ glow('cam','cam',['get','col'],3.6);glow('spd','spd','#ff4d4d',4.5);glow('emg','emg',['get','col'],5);glow('web','web','#f2f7ff',5.5);glow('trp','trp',['get','col'],3.4);
  map.addSource('al',{type:'geojson',data:EMPTY,cluster:true,clusterRadius:42,clusterMaxZoom:15});
  map.addSource('alh',{type:'geojson',data:EMPTY});
  map.addLayer({id:'al-heat',type:'heatmap',source:'alh',maxzoom:13,paint:{'heatmap-radius':['interpolate',['linear'],['zoom'],8,5,13,24],'heatmap-intensity':['interpolate',['linear'],['zoom'],8,.5,13,1.4],'heatmap-opacity':['interpolate',['linear'],['zoom'],11.5,.85,13,0],
@@ -296,11 +298,11 @@ map.on('load',()=>{
  map.addLayer({id:'al-g',type:'circle',source:'al',minzoom:11.5,filter:['!',['has','point_count']],paint:{'circle-color':['get','col'],'circle-radius':10,'circle-blur':1,'circle-opacity':.5}});
  map.addLayer({id:'al-pt',type:'circle',source:'al',minzoom:11.5,filter:['!',['has','point_count']],paint:{'circle-color':['get','col'],'circle-radius':4.4,'circle-stroke-color':'#05080c','circle-stroke-width':1.2}});
  map.addLayer({id:'labels',type:'raster',source:'labels',paint:{'raster-opacity':.85}});
- vis('spd',false);vis('emg',false);
+ vis('spd',false);vis('emg',false);vis('trp',false);
  document.querySelector('.tog[data-l=ter]')?.setAttribute('aria-pressed','true');
  setWeb();loadCams();loadAL();
  map.on('mousemove',e=>{$('co').textContent=`${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)} · z${map.getZoom().toFixed(1)} · ${Math.round(map.getPitch())}°`});
- for(const l of ['al-pt','al-cl','bld','osmb','cam-pt','cone-fill','spd-pt','emg-pt','web-pt'])map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer'),map.on('mouseleave',l,()=>map.getCanvas().style.cursor='');
+ for(const l of ['al-pt','al-cl','bld','osmb','cam-pt','cone-fill','spd-pt','emg-pt','web-pt','trp-pt'])map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer'),map.on('mouseleave',l,()=>map.getCanvas().style.cursor='');
  map.on('click',onClick);
 });
 map.on('error',e=>{if(e&&e.sourceId==='omt')toast('Não foi possível carregar os edifícios 3D: usa «Carregar edifícios OSM detalhados».')});
@@ -453,13 +455,13 @@ function links(lon,lat,osm){const ll=lat.toFixed(6)+','+lon.toFixed(6);return `<
 const tagTable=t=>'<details><summary>Todas as etiquetas OSM</summary><table>'+Object.entries(t).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')+'</table></details>';
 
 function onClick(e){
- const hit=map.queryRenderedFeatures(e.point,{layers:['cam-pt','al-pt','al-cl','web-pt','spd-pt','emg-pt','sel','osmb','bld','cone-fill'].filter(l=>map.getLayer(l)&&map.getLayoutProperty(l,'visibility')!=='none')});
+ const hit=map.queryRenderedFeatures(e.point,{layers:['cam-pt','al-pt','al-cl','web-pt','spd-pt','emg-pt','trp-pt','sel','osmb','bld','cone-fill'].filter(l=>map.getLayer(l)&&map.getLayoutProperty(l,'visibility')!=='none')});
  if(!hit.length)return;const f=hit[0],L=f.layer.id;
  if(L==='cam-pt'||L==='cone-fill')return showCam(f.properties.id);
  if(L==='al-cl'){map.getSource('al').getClusterExpansionZoom(f.properties.cluster_id).then(z=>map.easeTo({center:f.geometry.coordinates,zoom:Math.min(z+.3,18),duration:700}));return}
  if(L==='al-pt')return showAL(f.properties.k);
  if(L==='web-pt'){const w=WEB[f.properties.i];return openInsp(`<p class="dim">Webcam · ${esc(w[1])}</p><h3>${esc(w[0])}</h3><p><a href="${w[4]}" target="_blank" rel="noopener">Abrir a emissão ao vivo ↗</a></p><p class="dim">Lista curada; confirma se a câmara continua ativa.</p>`)}
- if(L==='spd-pt'||L==='emg-pt'){const t=JSON.parse(f.properties.tags||'{}'),[lon,lat]=f.geometry.coordinates;return openInsp(`<p class="dim">${L==='spd-pt'?'Radar de velocidade':'Serviço de emergência'}</p><h3>${esc(t.name||t.amenity||'Radar')}</h3>${t.maxspeed?`<p>Limite: <b>${esc(t.maxspeed)} km/h</b></p>`:''}${links(lon,lat,f.properties.id)}${tagTable(t)}`)}
+ if(L==='spd-pt'||L==='emg-pt'||L==='trp-pt'){const t=JSON.parse(f.properties.tags||'{}'),[lon,lat]=f.geometry.coordinates;const kind=L==='spd-pt'?'Radar de velocidade':L==='trp-pt'?(t.railway?'Estação / apeadeiro':'Paragem de autocarro'):'Serviço de emergência';return openInsp(`<p class="dim">${kind}</p><h3>${esc(t.name||t.amenity||t.railway||kind)}</h3>${t.maxspeed?`<p>Limite: <b>${esc(t.maxspeed)} km/h</b></p>`:''}${t.network||t.operator?`<p class="dim" style="margin:0">${esc([t.network,t.operator].filter(Boolean).join(' · '))}</p>`:''}${links(lon,lat,f.properties.id)}${tagTable(t)}`)}
  if(L==='sel')return;
  showBuilding(e.lngLat,f);
 }
@@ -585,7 +587,8 @@ document.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
  else if(l==='ter'){try{map.setTerrain(on?{source:'dem',exaggeration:1.3}:null)}catch(e){}vis('hill',on)}
  else{vis(l,on);
   if(on&&l==='spd')loadPts('spd',`[out:json][timeout:60];(node["highway"="speed_camera"](${BBOX});node["enforcement"="maxspeed"](${BBOX}););out;`,()=>'#ff4d4d','nSpd');
-  if(on&&l==='emg')loadPts('emg',`[out:json][timeout:60];nwr["amenity"~"^(police|fire_station|hospital)$"](${BBOX});out center tags;`,t=>t.amenity==='police'?'#5b8cff':t.amenity==='fire_station'?'#ff5a36':'#4fe08a','nEmg')}
+  if(on&&l==='emg')loadPts('emg',`[out:json][timeout:60];nwr["amenity"~"^(police|fire_station|hospital)$"](${BBOX});out center tags;`,t=>t.amenity==='police'?'#5b8cff':t.amenity==='fire_station'?'#ff5a36':'#4fe08a','nEmg');
+  if(on&&l==='trp')loadPts('trp',`[out:json][timeout:90];(node["highway"="bus_stop"](${BBOX});node["railway"~"^(station|halt|tram_stop)$"](${BBOX}););out;`,t=>t.railway?'#36c5f0':'#4fd1a1','nTrp')}
 });
 $('sR').oninput=e=>{S.R=+e.target.value;$('vR').textContent=S.R+' m';if(S.cams.length)camGeo()};
 $('sA').oninput=e=>{S.A=+e.target.value;$('vA').textContent=S.A+'°';if(S.cams.length)camGeo()};
@@ -622,8 +625,10 @@ addEventListener('keydown',e=>{
 const CAT={
  'Mapa e 3D':[['OpenFreeMap (edifícios 3D)','https://openfreemap.org/','Alturas de edifícios do OpenStreetMap em mosaicos vetoriais.'],['Esri Dark Gray Canvas','https://www.arcgis.com/','Fundo escuro.'],['Esri World Imagery','https://www.arcgis.com/','Satélite.'],['Mapzen Terrain Tiles (AWS)','https://registry.opendata.aws/terrain-tiles/','Relevo.'],['Overpass API','https://overpass-api.de/','Consultas ao vivo a pisos, fogos, moradas, câmaras.']],
  'Edifícios e casas':[['INE — BGRI 2021 por quarteirão','https://mapas.ine.pt/download/index2021.phtml','Contagens oficiais de edifícios, alojamentos, famílias e pessoas.'],['INE — Censos 2021','https://www.ine.pt/','Divisões, área e tipologia dos alojamentos por freguesia.'],['Turismo de Portugal — Alojamento Local (RNAL)','https://dados.gov.pt/pt/datasets/estabelecimentos-de-alojamento-local-1/','Registo oficial com nº, modalidade, capacidade e morada. Descarrega e larga no mapa.'],['Idealista / Imovirtual','https://www.idealista.pt/','Plantas e tipologias das frações à venda.'],['SNIT — PDM dos 16 concelhos','https://snit.dgterritorio.gov.pt/','Ordenamento e condicionantes.']],
- 'Propriedade':[['Certidão permanente predial','https://www.predialonline.pt/','Titular, frações, áreas e ónus, prédio a prédio (paga).'],['BUPi','https://bupi.gov.pt/','Prédios rústicos georreferenciados.'],['DGT — cadastro predial','https://www.dgterritorio.gov.pt/','Cadastro geométrico (Loulé, São Brás e Tavira no piloto SiNErGIC).'],['Publicações online (empresas)','https://publicacoes.mj.pt/','Sedes e gerências de sociedades proprietárias.']],
+ 'Propriedade':[['Certidão permanente predial','https://www.predialonline.pt/','Titular, frações, áreas e ónus, prédio a prédio (paga).'],['BUPi','https://bupi.gov.pt/','Prédios rústicos georreferenciados.'],['DGT — cadastro predial','https://www.dgterritorio.gov.pt/','Cadastro geométrico (Loulé, São Brás e Tavira no piloto SiNErGIC).'],['Publicações online (empresas)','https://publicacoes.mj.pt/','Sedes e gerências de sociedades proprietárias.'],['CAOP — limites administrativos (GeoJSON)','https://github.com/nmota/caop_GeoJSON','Freguesias e concelhos do Algarve prontos para QGIS, a partir do WFS da DGT.']],
  'Ruas, trânsito, mar e ar':[['Waze — trânsito ao vivo','https://www.waze.com/live-map/directions?latlng=37.10%2C-8.20',''],['Google Maps — trânsito','https://www.google.com/maps/@37.10,-8.20,10z/data=!5m1!1e1',''],['Infraestruturas de Portugal','https://www.infraestruturasdeportugal.pt/','Condicionamentos na A22 e na EN125.'],['Mapillary','https://www.mapillary.com/','Fotos de rua livres e datadas.'],['ADS-B Exchange','https://globe.adsbexchange.com/?lat=37.10&lon=-8.20&zoom=9','Voos ao vivo.'],['MarineTraffic','https://www.marinetraffic.com/en/ais/home/centerx:-8.2/centery:37.0/zoom:9','Navios ao largo.'],['IPMA','https://www.ipma.pt/','Tempo, mar e avisos.']],
+ 'Transportes':[['Vamus Algarve — GTFS (Transitland)','https://www.transit.land/feeds/f-ey-vizur','Horários, rotas e paragens de autocarro de toda a rede do Algarve, em formato GTFS.'],['Vamus Algarve — GTFS (Mobility Database)','https://mobilitydatabase.org/feeds/gtfs/tld-4315','72 rotas de autocarro; feed oficial do operador.'],['Rede de transportes (dados.gov.pt)','https://dados.gov.pt/pt/datasets/rede-de-transportes-publicos-municipal','Redes municipais e intermunicipais.'],['CP — Comboios de Portugal','https://www.cp.pt/','Linha do Algarve e ligações.']],
+ 'Ambiente, costa e risco':[['APA — águas balneares (WMS/WFS)','https://sniamb.apambiente.pt/','Camada AM_BathingWaters: praias, época balnear e interdições.'],['SNIRH / InfoÁgua','https://snirh.apambiente.pt/','Resultados analíticos da qualidade da água.'],['ICNF — geoportal','https://geocatalogo.icnf.pt/','Áreas ardidas, perigosidade de incêndio e áreas protegidas.'],['APA — SNIAmb geoportal','https://sniamb.apambiente.pt/','REN, zonas inundáveis e ordenamento ambiental.']],
  'Ferramentas OSINT — infraestrutura e rede':[['Shodan','https://www.shodan.io/','Dispositivos e serviços expostos na internet, por IP ou domínio.'],['Censys','https://search.censys.io/','Hosts, certificados e serviços na internet.'],['ZoomEye','https://www.zoomeye.org/','Motor de busca de dispositivos ligados.'],['RIPE Atlas / RIPEstat','https://stat.ripe.net/','Blocos de IP, ASN e rede.'],['Netcraft','https://www.netcraft.com/','Tecnologias, alojamento e histórico de sites.'],['BuiltWith','https://builtwith.com/','Tecnologias usadas por um site.'],['Wappalyzer','https://www.wappalyzer.com/','Stack técnico de um site.']],
  'Ferramentas OSINT — recon e metadados':[['theHarvester','https://github.com/laramies/theHarvester','Recolhe subdomínios e emails de um domínio.'],['SpiderFoot','https://www.spiderfoot.net/','Automação de recolha OSINT.'],['Recon-ng','https://github.com/lanmaster53/recon-ng','Framework de reconhecimento.'],['Maltego','https://www.maltego.com/','Grafos de relações entre entidades.'],['FOCA','https://github.com/ElevenPaths/FOCA','Metadados em documentos públicos.'],['ExifTool','https://exiftool.org/','Metadados (incl. GPS) de imagens e ficheiros.'],['OSINT Framework','https://osintframework.com/','Índice de ferramentas por categoria.']],
  'Ferramentas OSINT — lugar, empresas e arquivo':[['GeoSpy','https://geospy.ai/','Estima o local de uma fotografia.'],['OpenCorporates','https://opencorporates.com/','Empresas, cargos e titularidade societária.'],['Wayback Machine','https://web.archive.org/','Versões antigas de páginas.'],['Google Dorks','https://www.exploit-db.com/google-hacking-database','Operadores de busca avançada.'],['Flightradar24','https://www.flightradar24.com/','Voos ao vivo e histórico.'],['GitHub code search','https://github.com/search','Código, segredos e repositórios públicos.']]
