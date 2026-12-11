@@ -4,43 +4,68 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Atlas 3D do Algarve</title>
-<meta name="claude:search" content="Mapa 3D interativo do Algarve feito com dados abertos. Os edifícios são extrudidos em 3D; ao clicar num prédio ele abre-se piso a piso com uso, fogos, morada e negócios lá dentro, e as câmaras de vigilância mapeadas mostram o cone de visão. Mostra também o alojamento local, com mapa de calor, agrupamentos e importação do registo oficial. Estilo de painel futurista escuro, como um centro de operações ou um gémeo digital da cidade.">
+<meta name="claude:search" content="Mapa 3D interativo do Algarve feito com dados abertos. Os edifícios são extrudidos em 3D; ao clicar num prédio ele abre-se piso a piso com uso, fogos, morada e negócios lá dentro, e as câmaras de vigilância mapeadas mostram o cone de visão. Mostra também o alojamento local, com mapa de calor, agrupamentos e importação do registo oficial. Interface minimal e imersiva com docas de ícones, chips de modo 3D/2D/MAP/SAT e barra de estado, ao estilo de um centro de operações ou gémeo digital da cidade.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
 <link href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" rel="stylesheet">
 <style>
-/* VOICE: centro de operações sereno — preciso, frio, nada de ruído.
+/* VOICE: centro de operações sereno e minimal — o mapa é tudo, a interface flutua e some-se.
    IDEA: gémeo digital do Algarve; cada prédio é uma maqueta que se desmonta por pisos.
-   PICTURE: o próprio mundo 3D a ecrã inteiro, com cones de visão das câmaras a brilhar no chão.
-   COLOUR+TYPE: quase-preto #05080c, ciano #45e3d4 (habitação/câmaras), violeta #9b7bff (comércio), laranja #ff5a36 só para a seleção; Sora 700 + Inter.
-   LAYOUT: mapa a toda a área; painel de vidro à esquerda (camadas), inspetor à direita, HUD em baixo; em telemóvel, folhas inferiores. */
-:root{color-scheme:dark;--bg:#05080c;--glass:rgba(8,14,20,.80);--ink:#e8f1f5;--dim:#8ea3ae;--line:rgba(150,210,230,.14);--cy:#45e3d4;--vi:#9b7bff;--hot:#ff5a36}
+   PICTURE: o mundo 3D a sangrar em todo o ecrã; barras de ícones nas margens, chips de modo em baixo.
+   COLOUR+TYPE: quase-preto #060a0f, acento dourado #f3b320; ciano/âmbar nos dados; Sora + Inter + monospace na barra de estado.
+   LAYOUT: mapa a toda a área; doca de ícones à esquerda (camadas) e à direita (ferramentas); modos e estado no canto inferior esquerdo; painéis deslizam. */
+:root{color-scheme:dark;--bg:#060a0f;--glass:rgba(10,16,22,.68);--panel:rgba(10,16,22,.86);--ink:#eaf1f4;--dim:#90a2ac;--line:rgba(150,200,220,.13);--ac:#f3b320;--cy:#45e3d4;--vi:#9b7bff;--hot:#ff5a36}
+:root[data-theme=light]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 #map{position:fixed;inset:0}
-.glass{position:fixed;z-index:5;background:var(--glass);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line);border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
-#left{top:14px;left:14px;width:330px;max-height:calc(100vh - 84px);overflow-y:auto;padding:18px}
-#insp{top:14px;right:14px;width:380px;max-height:calc(100vh - 84px);overflow-y:auto;padding:18px}
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.msym{font-family:'Material Symbols Outlined';font-size:22px;line-height:1;font-weight:400;display:inline-grid;place-items:center;width:1.1em;height:1.1em;overflow:hidden}
+/* docas de ícones */
+nav.dock{position:fixed;top:50%;transform:translateY(-50%);z-index:7;display:flex;flex-direction:column;gap:6px;padding:7px;border-radius:18px}
+#rail{left:12px}#rtools{right:12px}
+.ic{position:relative;width:46px;height:46px;min-height:46px;padding:0;display:grid;place-items:center;border-radius:13px;color:var(--dim);background:transparent;border:1px solid transparent;cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.ic:hover{color:var(--ink);background:rgba(255,255,255,.07)}
+.ic{overflow:hidden}
+.ic[aria-pressed=true],.ic.on{color:var(--ac);border-color:rgba(243,179,32,.5);background:rgba(243,179,32,.12)}
+.ic .n{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--dot,#45e3d4);color:#04121a;font:700 10px/17px Inter,sans-serif;text-align:center}
+.ic .n:empty{display:none}
+/* modos e estado */
+#modes{position:fixed;left:12px;bottom:12px;z-index:7;display:flex;gap:3px;padding:5px}
+#modes button{height:34px;min-height:34px;padding:0 13px;border-radius:11px;font:600 12px/1 Inter;letter-spacing:.07em;color:var(--dim);background:transparent;border:1px solid transparent;cursor:pointer;display:flex;align-items:center;gap:6px;transition:.15s}
+#modes button:hover{color:var(--ink)}
+#modes button.on{color:var(--ac);background:rgba(243,179,32,.13);border-color:rgba(243,179,32,.5)}
+#modes .msym{font-size:17px}
+#status{position:fixed;left:14px;bottom:56px;z-index:6;font:500 11px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--dim);letter-spacing:.03em;pointer-events:none;text-shadow:0 1px 4px #000;white-space:nowrap}
+#status b{color:var(--ac);font-weight:600}
+#hud{position:fixed;z-index:7;left:50%;bottom:12px;transform:translateX(-50%);display:flex;gap:5px;align-items:center;padding:5px;border-radius:14px}
+#hud button{height:36px;min-height:36px;font:600 12px/1 Inter;white-space:nowrap;border-radius:10px;border:1px solid transparent;background:transparent;color:var(--dim);cursor:pointer;padding:0 11px;display:flex;align-items:center;gap:6px;transition:.15s}
+#hud button:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+#hud button[aria-pressed=true]{color:var(--ac);background:rgba(243,179,32,.12);border-color:rgba(243,179,32,.5)}
+#hud .msym{font-size:18px}
+/* painéis */
+.panel{position:fixed;z-index:8;background:var(--panel);backdrop-filter:blur(20px) saturate(1.25);-webkit-backdrop-filter:blur(20px) saturate(1.25);border:1px solid var(--line);border-radius:16px;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#left{top:14px;left:70px;width:330px;max-height:calc(100vh - 28px);overflow-y:auto;padding:18px;transform:translateX(-18px);opacity:0;visibility:hidden;transition:transform .2s,opacity .2s,visibility .2s}
+#left.on{transform:none;opacity:1;visibility:visible}
+#insp{top:14px;right:70px;width:372px;max-height:calc(100vh - 28px);overflow-y:auto;padding:18px}
 #insp[hidden]{display:none}
-h1{font:700 26px/1.05 Sora,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
-h1 b{color:var(--cy);font-weight:700}
-h2{font:700 15px/1.2 Sora,sans-serif;margin:20px 0 8px;color:var(--ink)}
-h3{font:700 22px/1.15 Sora,sans-serif;margin:0 0 4px;text-wrap:balance}
+h1{font:700 23px/1.05 Sora,sans-serif;margin:0 0 4px;letter-spacing:-.01em}
+h1 b{color:var(--ac)}
+h2{font:600 14px/1.2 Sora,sans-serif;margin:18px 0 8px;color:var(--ink);text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+h3{font:700 21px/1.15 Sora,sans-serif;margin:0 0 4px;text-wrap:balance}
 .dim{color:var(--dim);font-size:13px}
 .row{display:flex;flex-wrap:wrap;gap:6px}
 button,input{font:inherit;color:var(--ink);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:10px;min-height:40px;padding:0 12px}
-button{cursor:pointer;font-weight:500;transition:background .15s,border-color .15s}
-button:hover{background:rgba(69,227,212,.08);border-color:rgba(69,227,212,.4)}
-button[aria-pressed=true]{background:rgba(69,227,212,.14);border-color:var(--cy);color:#fff}
-button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+.panel button,#fontes button{cursor:pointer;font-weight:500;transition:background .15s,border-color .15s}
+.panel button:hover,#fontes button:hover{background:rgba(243,179,32,.1);border-color:rgba(243,179,32,.45)}
+.panel button[aria-pressed=true]{background:rgba(243,179,32,.14);border-color:var(--ac);color:#fff}
+button:focus-visible,input:focus-visible,a:focus-visible,.ic:focus-visible,#modes button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
 input{width:100%;font-size:16px}
 .chips button{min-height:32px;font-size:13px;padding:0 9px;border-radius:999px}
-.tog{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:10px;width:100%;text-align:left;margin-bottom:6px}
 .dot{width:10px;height:10px;border-radius:50%;box-shadow:0 0 10px currentColor;background:currentColor}
-.tog .n{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px}
 label.sl{display:grid;grid-template-columns:1fr auto;font-size:13px;color:var(--dim);margin-top:8px}
-label.sl input{grid-column:1/-1;min-height:28px;padding:0;accent-color:var(--cy);background:none;border:0}
-a{color:var(--cy)}
+label.sl input{grid-column:1/-1;min-height:28px;padding:0;accent-color:var(--ac);background:none;border:0}
+a{color:var(--ac)}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px;margin:12px 0}
 .kv dt{color:var(--dim)}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .stack{display:flex;flex-direction:column;gap:3px;margin:8px 0}
@@ -53,64 +78,75 @@ a{color:var(--cy)}
 .box.warn{border-color:rgba(255,90,54,.35)}
 .lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .lk a{font-size:13px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
-.lk a:hover{border-color:var(--cy)}
+.lk a:hover{border-color:var(--ac)}
 details summary{cursor:pointer;font-size:13px;color:var(--dim);padding:4px 0}
 table{width:100%;border-collapse:collapse;font-size:12px}td{border-bottom:1px solid var(--line);padding:3px 4px;vertical-align:top;overflow-wrap:anywhere}td:first-child{color:var(--dim);white-space:nowrap}
-#hud{position:fixed;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px;align-items:center;padding:6px;border-radius:14px}
-#hud button{min-height:38px;font-size:13px;white-space:nowrap}
-#hud .co{font:500 12px/1 Inter;color:var(--dim);font-variant-numeric:tabular-nums;padding:0 10px;white-space:nowrap}
-#toast{position:fixed;z-index:6;left:50%;top:16px;transform:translateX(-50%);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
+#toast{position:fixed;z-index:9;left:50%;top:16px;transform:translateX(-50%);padding:9px 16px;border-radius:999px;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
 .bars{display:grid;grid-template-columns:minmax(0,9em) 1fr auto;gap:5px 8px;align-items:center;font-size:12.5px;margin:8px 0}
 .bars i{display:block;height:6px;border-radius:3px;background:var(--c,#ffb84d);box-shadow:0 0 8px var(--c,#ffb84d)}
 .bars span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--dim);white-space:nowrap}
-label.imp{display:flex;align-items:center;justify-content:center;min-height:40px;border:1px dashed rgba(255,184,77,.55);border-radius:10px;cursor:pointer;font-weight:500;text-align:center;padding:6px 10px;margin-top:8px}
-label.imp:hover,body.drag label.imp{background:rgba(255,184,77,.1)}
-body.drag #map{outline:2px dashed #ffb84d;outline-offset:-8px}
+label.imp{display:flex;align-items:center;justify-content:center;min-height:40px;border:1px dashed rgba(243,179,32,.55);border-radius:10px;cursor:pointer;font-weight:500;text-align:center;padding:6px 10px;margin-top:8px}
+label.imp:hover,body.drag label.imp{background:rgba(243,179,32,.1)}
+body.drag #map{outline:2px dashed var(--ac);outline-offset:-8px}
 .al-it{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;text-align:left;min-height:34px;font-size:13px;margin-bottom:4px}
 .al-it span:last-child{color:var(--dim)}
-.x{position:absolute;top:10px;right:10px;min-height:32px;width:32px;padding:0;border-radius:50%}
-#menu{display:none}
-#fontes{position:fixed;inset:0;z-index:20;background:rgba(2,5,8,.7);display:none;align-items:center;justify-content:center;padding:16px}
-#fontes.on{display:flex}
-#fontes .glass{position:relative;width:min(760px,100%);max-height:86vh;overflow-y:auto;padding:24px}
+.x{position:absolute;top:10px;right:10px;min-height:32px;width:32px;padding:0;border-radius:50%;display:grid;place-items:center}
+.modal{position:fixed;inset:0;z-index:20;background:rgba(2,5,8,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.modal.on{display:flex}
+.modal .glass{position:relative;width:min(760px,100%);max-height:86vh;overflow-y:auto;padding:24px}
+#help .glass{width:min(440px,100%)}
+.sc{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;font-size:14px;margin-top:10px}
+.sc kbd{font:600 12px ui-monospace,monospace;background:rgba(255,255,255,.08);border:1px solid var(--line);border-radius:6px;padding:2px 8px;justify-self:start}
 ul.src{list-style:none;padding:0;margin:0 0 8px}ul.src li{padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}ul.src small{display:block;color:var(--dim)}
-.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(69,227,212,.15),rgba(255,255,255,.04));background-size:200% 100%;animation:sh 1.2s linear infinite;margin:8px 0}
+.skel{height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(243,179,32,.16),rgba(255,255,255,.04));background-size:200% 100%;animation:sh 1.2s linear infinite;margin:8px 0}
 @keyframes sh{to{background-position:-200% 0}}
-.maplibregl-ctrl-group{background:var(--glass)!important;border:1px solid var(--line)}
+.maplibregl-ctrl-bottom-right{margin-bottom:4px}
+.maplibregl-ctrl-group{background:var(--glass)!important;border:1px solid var(--line)!important;border-radius:13px!important;overflow:hidden;backdrop-filter:blur(18px)}
+.maplibregl-ctrl-group button+button{border-top:1px solid var(--line)}
 .maplibregl-ctrl-group button span{filter:invert(1)}
-.maplibregl-ctrl-attrib{background:rgba(5,8,12,.6)!important;color:var(--dim)}.maplibregl-ctrl-attrib a{color:var(--dim)}
+.maplibregl-ctrl-attrib{background:rgba(6,10,15,.55)!important;color:var(--dim);border-radius:8px 0 0 0}.maplibregl-ctrl-attrib a{color:var(--dim)}
 @media(max-width:820px){
- #menu{display:block;position:fixed;z-index:6;top:12px;left:12px}
- #left{display:none;top:60px;left:8px;right:8px;width:auto;max-height:60vh}
- #left.on{display:block}
- #insp{top:auto;bottom:66px;left:8px;right:8px;width:auto;max-height:52vh}
- #hud{bottom:8px;max-width:calc(100% - 16px);overflow-x:auto}
- #hud .co{display:none}
+ nav.dock{top:auto;bottom:92px;transform:none;flex-direction:row;overflow-x:auto;max-width:calc(100vw - 24px);border-radius:14px}
+ #rail{left:12px;right:auto}
+ #rtools{top:8px;bottom:auto;right:8px;left:auto;transform:none;flex-direction:row}
+ .ic{width:42px;height:42px;min-height:42px}
+ #left{top:8px;left:8px;right:8px;width:auto;max-height:70vh}
+ #insp{top:auto;bottom:8px;left:8px;right:8px;width:auto;max-height:64vh}
+ #status{bottom:52px;font-size:10px}
+ #modes{bottom:10px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="map" aria-label="Mapa 3D do Algarve"></div>
-<button id="menu" class="glass" aria-label="Camadas">☰ Camadas</button>
 
-<aside id="left" class="glass">
+<nav id="rail" class="dock glass" aria-label="Camadas">
+ <button id="railMenu" class="ic" title="Painel de camadas (L)" aria-label="Painel"><span class="msym">tune</span></button>
+ <button class="tog ic" data-l="bld" aria-pressed="true" title="Edifícios 3D" aria-label="Edifícios 3D"><span class="msym">apartment</span></button>
+ <button class="tog ic" data-l="cam" aria-pressed="true" title="Câmaras CCTV e cones de visão" aria-label="Câmaras" style="--dot:#45e3d4"><span class="msym">videocam</span><span class="n" id="nCam"></span></button>
+ <button class="tog ic" data-l="al" aria-pressed="true" title="Alojamento local" aria-label="Alojamento local" style="--dot:#ffb84d"><span class="msym">hotel</span><span class="n" id="nAL"></span></button>
+ <button class="tog ic" data-l="emg" aria-pressed="false" title="Polícia, bombeiros, hospitais" aria-label="Emergência" style="--dot:#5b8cff"><span class="msym">emergency</span><span class="n" id="nEmg"></span></button>
+ <button class="tog ic" data-l="spd" aria-pressed="false" title="Radares de velocidade" aria-label="Radares" style="--dot:#ff4d4d"><span class="msym">speed</span><span class="n" id="nSpd"></span></button>
+ <button class="tog ic" data-l="web" aria-pressed="true" title="Webcams de praia" aria-label="Webcams" style="--dot:#f2f7ff"><span class="msym">photo_camera</span><span class="n">10</span></button>
+</nav>
+
+<nav id="rtools" class="dock glass" aria-label="Ferramentas">
+ <button id="tSearch" class="ic" title="Procurar (/)" aria-label="Procurar"><span class="msym">search</span></button>
+ <button id="bFontes" class="ic" title="Fontes e dados" aria-label="Fontes"><span class="msym">dataset</span></button>
+ <button id="bExp" class="ic" title="Exportar GeoJSON" aria-label="Exportar"><span class="msym">download</span></button>
+ <button id="tHelp" class="ic" title="Atalhos (?)" aria-label="Atalhos"><span class="msym">help</span></button>
+</nav>
+
+<aside id="left" class="panel">
  <h1>Algarve <b>3D</b></h1>
  <p class="dim">Gémeo digital feito com dados abertos. Clica num prédio para o abrires piso a piso; clica numa câmara para veres o campo de visão.</p>
  <form id="sf"><input id="q" placeholder="Morada, rua, lugar…" aria-label="Procurar"></form>
  <h2>Concelhos</h2>
  <div class="row chips" id="conc"></div>
- <h2>Camadas</h2>
- <button class="tog" data-l="bld" aria-pressed="true"><span class="dot" style="color:#7fb6cc"></span>Edifícios 3D<span class="n">zoom 13+</span></button>
- <button class="tog" data-l="cam" aria-pressed="true"><span class="dot" style="color:var(--cy)"></span>Câmaras CCTV e cones de visão<span class="n" id="nCam">—</span></button>
- <button class="tog" data-l="spd" aria-pressed="false"><span class="dot" style="color:#ff4d4d"></span>Radares de velocidade<span class="n" id="nSpd">—</span></button>
- <button class="tog" data-l="emg" aria-pressed="false"><span class="dot" style="color:#5b8cff"></span>Polícia, bombeiros, hospitais<span class="n" id="nEmg">—</span></button>
- <button class="tog" data-l="web" aria-pressed="true"><span class="dot" style="color:#f2f7ff"></span>Webcams de praia<span class="n">10</span></button>
- <button class="tog" data-l="sat" aria-pressed="false"><span class="dot" style="color:#9ccf8a"></span>Satélite<span class="n">Esri</span></button>
- <button class="tog" data-l="ter" aria-pressed="true"><span class="dot" style="color:#c9a27a"></span>Relevo 3D<span class="n">Monchique, Caldeirão</span></button>
- <button class="tog" data-l="al" aria-pressed="true"><span class="dot" style="color:#ffb84d"></span>Alojamento local<span class="n" id="nAL">—</span></button>
- <button id="bOsm" style="width:100%;margin-top:4px">Carregar edifícios OSM detalhados na vista</button>
+ <h2>Edifícios</h2>
+ <button id="bOsm" style="width:100%">Carregar edifícios OSM detalhados na vista</button>
  <h2>Alojamento local</h2>
  <p class="dim" id="alSrc">A carregar do OpenStreetMap…</p>
  <div id="alStats"></div>
@@ -120,24 +156,45 @@ ul.src{list-style:none;padding:0;margin:0 0 8px}ul.src li{padding:7px 0;border-b
  <p class="dim">O OpenStreetMap regista a direção e o tipo, não o alcance. Estes valores são assumidos e aplicam-se só às câmaras que não os declaram.</p>
  <label class="sl">Alcance assumido <span id="vR">35 m</span><input type="range" id="sR" min="10" max="120" value="35"></label>
  <label class="sl">Ângulo assumido (fixas) <span id="vA">70°</span><input type="range" id="sA" min="20" max="120" value="70"></label>
- <h2>Mais</h2>
- <div class="row"><button id="bFontes">Fontes e limites</button><button id="bExp">Exportar GeoJSON</button></div>
 </aside>
 
-<section id="insp" class="glass" hidden aria-live="polite"></section>
+<section id="insp" class="panel" hidden aria-live="polite"></section>
+
+<div id="modes" class="glass" role="group" aria-label="Modo de vista">
+ <button data-m="3d" class="on"><span class="msym">deployed_code</span>3D</button>
+ <button data-m="2d"><span class="msym">map</span>2D</button>
+ <button data-m="map" class="on"><span class="msym">dark_mode</span>MAP</button>
+ <button data-m="sat"><span class="msym">satellite_alt</span>SAT</button>
+</div>
 
 <div id="hud" class="glass">
- <button id="b3d" aria-pressed="true">3D</button>
- <button id="bRot">Rodar</button>
- <button id="bExpl" aria-pressed="true">Explodir pisos</button>
- <span class="co" id="co">37.10000, -8.20000 · z9</span>
+ <button id="bRot" title="Rodar a vista"><span class="msym">360</span>Rodar</button>
+ <button id="bExpl" aria-pressed="true"><span class="msym">layers</span>Explodir pisos</button>
 </div>
+
+<div id="status">CURSOR <b id="co">—</b></div>
 <div id="toast" class="glass" role="status"></div>
 
-<div id="fontes"><div class="glass">
- <button class="x" id="fx" aria-label="Fechar">✕</button>
+<div id="fontes" class="modal"><div class="glass">
+ <button class="x" id="fx" aria-label="Fechar"><span class="msym">close</span></button>
  <h3>Fontes e limites</h3>
  <div id="cat"></div>
+</div></div>
+
+<div id="help" class="modal"><div class="glass">
+ <button class="x" id="hx" aria-label="Fechar"><span class="msym">close</span></button>
+ <h3>Atalhos</h3>
+ <div class="sc">
+  <kbd>/</kbd><span>Procurar</span>
+  <kbd>L</kbd><span>Painel de camadas</span>
+  <kbd>3</kbd><span>Vista 3D / 2D</span>
+  <kbd>S</kbd><span>Satélite / mapa</span>
+  <kbd>R</kbd><span>Repor a vista inicial</span>
+  <kbd>F</kbd><span>Ecrã inteiro</span>
+  <kbd>G</kbd><span>Rodar a vista</span>
+  <kbd>Esc</kbd><span>Fechar painéis</span>
+ </div>
+ <p class="dim" style="margin-top:14px">Arrasta com o botão direito (ou dois dedos) para inclinar e rodar. Clica num prédio para o abrires por pisos; clica numa câmara para o cone de visão.</p>
 </div></div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -440,7 +497,7 @@ function renderBuilding(ring,t,osm,pois,vh){
  const alUt=als.reduce((s,[a])=>s+(parseInt(a.utentes)||0),0);
  S.sel={ring,c,floors,fh};drawFloors();
  map.setPaintProperty('bld','fill-extrusion-opacity',.28);map.setPaintProperty('osmb','fill-extrusion-opacity',.28);
- map.easeTo({center:c,zoom:Math.max(map.getZoom(),18.2),pitch:62,duration:1000,padding:innerWidth<820?{bottom:innerHeight*.5,top:0,left:0,right:0}:{right:380,left:340,top:0,bottom:0}});
+ map.easeTo({center:c,zoom:Math.max(map.getZoom(),18.2),pitch:62,duration:1000,padding:innerWidth<820?{bottom:innerHeight*.56,top:0,left:0,right:0}:{right:452,left:80,top:0,bottom:0}});
  const name=t.name||[t['addr:street'],t['addr:housenumber']].filter(Boolean).join(' ')||TYPE[bt]||bt;
  const addr=[t['addr:street'],t['addr:housenumber'],t['addr:postcode'],t['addr:city']].filter(Boolean).join(', ');
  const flab=i=>i===0?'R/C':i+'.º';
@@ -506,15 +563,34 @@ document.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
 });
 $('sR').oninput=e=>{S.R=+e.target.value;$('vR').textContent=S.R+' m';if(S.cams.length)camGeo()};
 $('sA').oninput=e=>{S.A=+e.target.value;$('vA').textContent=S.A+'°';if(S.cams.length)camGeo()};
-$('b3d').onclick=()=>{const on=map.getPitch()<10;map.easeTo({pitch:on?60:0,duration:800});$('b3d').setAttribute('aria-pressed',on)};
+const modeBtn=(m,on)=>{const b=document.querySelector('#modes [data-m='+m+']');if(b)b.classList.toggle('on',on)};
+function set3d(on){map.easeTo({pitch:on?60:0,duration:700});try{map.setTerrain(on?{source:'dem',exaggeration:1.3}:null)}catch(e){}vis('hill',on);modeBtn('3d',on);modeBtn('2d',!on)}
+function setBase(sat){vis('sat',sat);vis('dark',!sat);modeBtn('sat',sat);modeBtn('map',!sat)}
+const isSat=()=>map.getLayoutProperty('sat','visibility')==='visible';
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{const m=b.dataset.m;if(m==='3d')set3d(true);else if(m==='2d')set3d(false);else if(m==='sat')setBase(true);else setBase(false)});
 $('bExpl').onclick=()=>{S.explode=!S.explode;$('bExpl').setAttribute('aria-pressed',S.explode);drawFloors()};
 function spin(){if(!S.rot)return;map.rotateTo((map.getBearing()+20)%360,{duration:2000,easing:x=>x});map.once('moveend',spin)}
 $('bRot').onclick=()=>{S.rot=!S.rot;$('bRot').setAttribute('aria-pressed',S.rot);if(S.rot&&!matchMedia('(prefers-reduced-motion: reduce)').matches)spin();else map.stop()};
 map.on('dragstart',()=>{if(S.rot){S.rot=false;$('bRot').setAttribute('aria-pressed',false)}});
-$('menu').onclick=()=>$('left').classList.toggle('on');
+$('railMenu').onclick=()=>$('left').classList.toggle('on');
+$('tSearch').onclick=()=>{$('left').classList.add('on');setTimeout(()=>$('q').focus(),80)};
+$('tHelp').onclick=()=>$('help').classList.add('on');$('hx').onclick=()=>$('help').classList.remove('on');
+$('help').onclick=e=>{if(e.target.id==='help')$('help').classList.remove('on')};
 $('bExp').onclick=()=>{const feats=[...S.lastGeo,...S.al.map(a=>({type:'Feature',properties:{tipo:'alojamento_local',registo:a.reg,nome:a.nome,modalidade:a.modRaw||a.mod,utentes:a.utentes,morada:a.morada,concelho:a.conc},geometry:{type:'Point',coordinates:[a.lon,a.lat]}})),...S.cams.map(c=>({type:'Feature',properties:{osm:'node/'+c.id,...c.tags},geometry:{type:'Point',coordinates:[c.lon,c.lat]}}))];
  if(!feats.length)return toast('Nada carregado para exportar.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features:feats})],{type:'application/geo+json'}));a.download='algarve-3d.geojson';a.click();toast(nf(feats.length)+' elementos exportados')};
-addEventListener('keydown',e=>{if(e.key==='Escape'){clearSel();$('fontes').classList.remove('on')}});
+addEventListener('keydown',e=>{
+ if(e.key==='Escape'){clearSel();$('fontes').classList.remove('on');$('help').classList.remove('on');$('left').classList.remove('on');return}
+ if(e.target.matches('input,textarea,select'))return;
+ const k=e.key.toLowerCase();
+ if(k==='/'&&!e.shiftKey){e.preventDefault();$('tSearch').click()}
+ else if(k==='?'||(k==='/'&&e.shiftKey))$('help').classList.add('on');
+ else if(k==='l')$('left').classList.toggle('on');
+ else if(k==='3'||k==='2')set3d(map.getPitch()<10);
+ else if(k==='s'||k==='m')setBase(!isSat());
+ else if(k==='g')$('bRot').click();
+ else if(k==='r')map.flyTo({center:[-8.2,37.12],zoom:9.3,pitch:50,bearing:-12,duration:1200});
+ else if(k==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}
+});
 
 /* ---------- fontes ---------- */
 const CAT={
