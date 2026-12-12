@@ -132,12 +132,14 @@ ul.src{list-style:none;padding:0;margin:0 0 8px}ul.src li{padding:7px 0;border-b
  <button class="tog ic" data-l="emg" aria-pressed="false" title="Polícia, bombeiros, hospitais" aria-label="Emergência" style="--dot:#5b8cff"><span class="ic-svg" data-ic="emergency"></span><span class="n" id="nEmg"></span></button>
  <button class="tog ic" data-l="spd" aria-pressed="false" title="Radares de velocidade" aria-label="Radares" style="--dot:#ff4d4d"><span class="ic-svg" data-ic="speed"></span><span class="n" id="nSpd"></span></button>
  <button class="tog ic" data-l="trp" aria-pressed="false" title="Transportes públicos (paragens e estações)" aria-label="Transportes" style="--dot:#4fd1a1"><span class="ic-svg" data-ic="directions_bus"></span><span class="n" id="nTrp"></span></button>
- <button class="tog ic" data-l="web" aria-pressed="true" title="Webcams de praia" aria-label="Webcams" style="--dot:#f2f7ff"><span class="ic-svg" data-ic="photo_camera"></span><span class="n">10</span></button>
+ <button class="tog ic" data-l="web" aria-pressed="true" title="Webcams de praia" aria-label="Webcams" style="--dot:#f2f7ff"><span class="ic-svg" data-ic="photo_camera"></span><span class="n">17</span></button>
+ <button class="tog ic" data-l="air" aria-pressed="false" title="Aeronaves ao vivo (ADS-B / OpenSky)" aria-label="Aeronaves" style="--dot:#aee3ff"><span class="ic-svg" data-ic="flight"></span><span class="n" id="nAir"></span></button>
 </nav>
 
 <nav id="rtools" class="dock glass" aria-label="Ferramentas">
  <button id="tSearch" class="ic" title="Procurar (/)" aria-label="Procurar"><span class="ic-svg" data-ic="search"></span></button>
  <button id="bFontes" class="ic" title="Fontes e dados" aria-label="Fontes"><span class="ic-svg" data-ic="dataset"></span></button>
+ <button id="bLOS" class="ic" title="Linha de vista — visibilidade sobre o relevo (V)" aria-label="Linha de vista" aria-pressed="false"><span class="ic-svg" data-ic="visibility"></span></button>
  <button id="bExp" class="ic" title="Exportar GeoJSON" aria-label="Exportar"><span class="ic-svg" data-ic="download"></span></button>
  <button id="tHelp" class="ic" title="Atalhos (?)" aria-label="Atalhos"><span class="ic-svg" data-ic="help"></span></button>
 </nav>
@@ -195,9 +197,10 @@ ul.src{list-style:none;padding:0;margin:0 0 8px}ul.src li{padding:7px 0;border-b
   <kbd>R</kbd><span>Repor a vista inicial</span>
   <kbd>F</kbd><span>Ecrã inteiro</span>
   <kbd>G</kbd><span>Rodar a vista</span>
+  <kbd>V</kbd><span>Linha de vista</span>
   <kbd>Esc</kbd><span>Fechar painéis</span>
  </div>
- <p class="dim" style="margin-top:14px">Arrasta com o botão direito (ou dois dedos) para inclinar e rodar. Clica num prédio para o abrires por pisos; clica numa câmara para o cone de visão.</p>
+ <p class="dim" style="margin-top:14px">Arrasta com o botão direito (ou dois dedos) para inclinar e rodar. Clica num prédio para o abrires por pisos; clica numa câmara para o cone de visão. A <b>linha de vista</b> (V) mede se dois pontos se veem sobre o relevo — clica no observador e no alvo. As <b>aeronaves</b> mostram voos ao vivo pelo transponder (ADS-B/OpenSky).</p>
 </div></div>
 
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
@@ -232,7 +235,9 @@ const ICONS={
  '360':'<path d="M21 3v5h-5"/><path d="M3 12a9 9 0 0 1 15.5-6.2L21 8"/><path d="M3 21v-5h5"/><path d="M21 12a9 9 0 0 1-15.5 6.2L3 16"/>',
  layers:'<polygon points="12 2.5 2.5 7.2 12 11.9 21.5 7.2 12 2.5"/><polyline points="2.5 12 12 16.7 21.5 12"/><polyline points="2.5 16.8 12 21.5 21.5 16.8"/>',
  close:'<line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/>',
- directions_bus:'<path d="M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11"/><path d="M4 11h16"/><path d="M4 17h16"/><path d="M7 21v-2M17 21v-2"/><circle cx="8" cy="14.2" r=".7" fill="currentColor"/><circle cx="16" cy="14.2" r=".7" fill="currentColor"/>'
+ directions_bus:'<path d="M5 17V6a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v11"/><path d="M4 11h16"/><path d="M4 17h16"/><path d="M7 21v-2M17 21v-2"/><circle cx="8" cy="14.2" r=".7" fill="currentColor"/><circle cx="16" cy="14.2" r=".7" fill="currentColor"/>',
+ flight:'<path d="M12 3c.8 0 1.3 1 1.3 2.3v4.1l7.2 4.2v1.7l-7.2-2.1v4l1.9 1.4v1.3L12 19l-3.2 1.3v-1.3l1.9-1.4v-4l-7.2 2.1v-1.7l7.2-4.2V5.3C10.7 4 11.2 3 12 3z"/>',
+ visibility:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="4" y1="20" x2="20" y2="4"/>'
 };
 document.querySelectorAll('.ic-svg[data-ic]').forEach(e=>{e.innerHTML=SVG(ICONS[e.dataset.ic]||'')});
 
@@ -281,7 +286,7 @@ map.on('load',()=>{
   paint:{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],4],0,'#16242e',8,'#22394a',18,'#34607a',40,'#5aa3c2',80,'#b6f2ff'],
    'fill-extrusion-height':['interpolate',['linear'],['zoom'],13,0,14.5,['coalesce',['get','render_height'],4]],
    'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.9,'fill-extrusion-vertical-gradient':true}});
- for(const id of ['osmb','sel','cone','cam','spd','emg','web','trp'])map.addSource(id,{type:'geojson',data:EMPTY});
+ for(const id of ['osmb','sel','cone','cam','spd','emg','web','trp','air','los'])map.addSource(id,{type:'geojson',data:EMPTY});
  map.addLayer({id:'osmb',type:'fill-extrusion',source:'osmb',paint:{'fill-extrusion-color':['interpolate',['linear'],['get','h'],0,'#1c3140',10,'#2f5a73',30,'#62b0d0',60,'#c3f5ff'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.92}});
  map.addLayer({id:'cone-fill',type:'fill',source:'cone',filter:['==',['geometry-type'],'Polygon'],paint:{'fill-color':['get','col'],'fill-opacity':['case',['==',['get','unk'],1],.04,.09]}});
  map.addLayer({id:'cone-vol',type:'fill-extrusion',source:'cone',filter:['==',['get','ring'],1],minzoom:15,paint:{'fill-extrusion-color':['get','col'],'fill-extrusion-height':['get','h'],'fill-extrusion-opacity':.12}});
@@ -290,6 +295,12 @@ map.on('load',()=>{
  map.addLayer({id:'sel',type:'fill-extrusion',source:'sel',paint:{'fill-extrusion-color':['case',['==',['get','i'],-99],'#fff',['get','c']],'fill-extrusion-height':['get','top'],'fill-extrusion-base':['get','base'],'fill-extrusion-opacity':.96}});
  const glow=(id,src,col,r)=>{map.addLayer({id:id+'-g',type:'circle',source:src,paint:{'circle-color':col,'circle-radius':r*2.6,'circle-blur':1,'circle-opacity':.55}});map.addLayer({id:id+'-pt',type:'circle',source:src,paint:{'circle-color':col,'circle-radius':r,'circle-stroke-color':'#05080c','circle-stroke-width':1.2}})};
  glow('cam','cam',['get','col'],3.6);glow('spd','spd','#ff4d4d',4.5);glow('emg','emg',['get','col'],5);glow('web','web','#f2f7ff',5.5);glow('trp','trp',['get','col'],3.4);
+ // ícone de aeronave (canvas, sem dependência de glyphs)
+ try{const cv=document.createElement('canvas');cv.width=cv.height=28;const cx=cv.getContext('2d');cx.translate(14,14);cx.fillStyle='#eaf6ff';cx.strokeStyle='#05080c';cx.lineWidth=1.3;cx.beginPath();cx.moveTo(0,-11);cx.lineTo(2,-3);cx.lineTo(11.5,3);cx.lineTo(11.5,5);cx.lineTo(2,2.4);cx.lineTo(2,8);cx.lineTo(5,10.5);cx.lineTo(5,11.6);cx.lineTo(0,9.6);cx.lineTo(-5,11.6);cx.lineTo(-5,10.5);cx.lineTo(-2,8);cx.lineTo(-2,2.4);cx.lineTo(-11.5,5);cx.lineTo(-11.5,3);cx.lineTo(-2,-3);cx.closePath();cx.fill();cx.stroke();map.addImage('plane',cx.getImageData(0,0,28,28),{pixelRatio:2})}catch(e){}
+ map.addLayer({id:'air-pt',type:'symbol',source:'air',layout:{'icon-image':'plane','icon-size':0.95,'icon-rotate':['coalesce',['get','hdg'],0],'icon-rotation-alignment':'map','icon-allow-overlap':true},paint:{'icon-opacity':0.96}});
+ map.addLayer({id:'los-line',type:'line',source:'los',filter:['==',['geometry-type'],'LineString'],paint:{'line-color':['get','col'],'line-width':2.6,'line-opacity':.92}});
+ map.addLayer({id:'los-pt',type:'circle',source:'los',filter:['==',['geometry-type'],'Point'],paint:{'circle-radius':5,'circle-color':['get','col'],'circle-stroke-color':'#05080c','circle-stroke-width':1.4}});
+ vis('air',false);
  map.addSource('al',{type:'geojson',data:EMPTY,cluster:true,clusterRadius:42,clusterMaxZoom:15});
  map.addSource('alh',{type:'geojson',data:EMPTY});
  map.addLayer({id:'al-heat',type:'heatmap',source:'alh',maxzoom:13,paint:{'heatmap-radius':['interpolate',['linear'],['zoom'],8,5,13,24],'heatmap-intensity':['interpolate',['linear'],['zoom'],8,.5,13,1.4],'heatmap-opacity':['interpolate',['linear'],['zoom'],11.5,.85,13,0],
@@ -302,7 +313,7 @@ map.on('load',()=>{
  document.querySelector('.tog[data-l=ter]')?.setAttribute('aria-pressed','true');
  setWeb();loadCams();loadAL();
  map.on('mousemove',e=>{$('co').textContent=`${e.lngLat.lat.toFixed(5)}, ${e.lngLat.lng.toFixed(5)} · z${map.getZoom().toFixed(1)} · ${Math.round(map.getPitch())}°`});
- for(const l of ['al-pt','al-cl','bld','osmb','cam-pt','cone-fill','spd-pt','emg-pt','web-pt','trp-pt'])map.on('mouseenter',l,()=>map.getCanvas().style.cursor='pointer'),map.on('mouseleave',l,()=>map.getCanvas().style.cursor='');
+ for(const l of ['al-pt','al-cl','bld','osmb','cam-pt','cone-fill','spd-pt','emg-pt','web-pt','trp-pt','air-pt'])map.on('mouseenter',l,()=>{if(S.tool!=='los')map.getCanvas().style.cursor='pointer'}),map.on('mouseleave',l,()=>{if(S.tool!=='los')map.getCanvas().style.cursor=''});
  map.on('click',onClick);
 });
 map.on('error',e=>{if(e&&e.sourceId==='omt')toast('Não foi possível carregar os edifícios 3D: usa «Carregar edifícios OSM detalhados».')});
@@ -442,6 +453,54 @@ function nearRing(p,ring,m){if(inPoly(p,ring))return true;for(let i=0;i<ring.len
 const WEB=[['Sagres — vento e mar','Windfinder',-8.940,37.009,'https://www.windfinder.com/webcams/sagres'],['Praia do Martinhal','Algarve Tourist Guide',-8.926,37.019,'https://www.algarvetouristguide.com/blog/webcam-martinhal-beach'],['Lagos — ao vivo','SkylineWebcams',-8.687,37.085,'https://www.skylinewebcams.com/webcam/portugal/algarve/lagos/lagos-portugal.html'],['Lagos — vento','Windfinder',-8.670,37.100,'https://www.windfinder.com/webcams/lagos'],['Praia da Rocha','Algarve Tourist Guide',-8.537,37.117,'https://www.algarvetouristguide.com/blog/category/webcams'],['Albufeira — Pescadores','WorldCams',-8.252,37.087,'https://worldcams.tv/portugal/portugal-beaches'],['Praia de Faro e Farol','MEO BeachCam',-7.990,37.006,'https://beachcam.meo.pt/'],['Castro Marim — Cabeço e Verdelago','MEO BeachCam',-7.460,37.170,'https://beachcam.meo.pt/'],['Olhão e Ria Formosa','meteoblue',-7.841,37.027,'https://www.meteoblue.com/pt/tempo/webcams/olhao_portugal'],['Faro–Olhão — vento e mar','Windfinder',-7.930,37.015,'https://www.windfinder.com/webcams/faro'],['Ilha da Culatra','Turismo de Portugal / BeachCam',-7.838,36.992,'https://beachcam.meo.pt/'],['Ilha do Farol — Ria Formosa','BeachCam',-7.868,36.968,'https://beachcam.meo.pt/'],['Fuseta — Vista Mar HD','Surftotal',-7.747,37.055,'https://www.surftotal.com/webcam/fuseta'],['Mapa de webcams do Algarve','Windy',-8.20,37.13,'https://www.windy.com/-Webcams/webcams?37.10,-8.20,9'],['Webcams de vento do Algarve','Windfinder',-8.00,37.05,'https://www.windfinder.com/webcams/algarve'],['Radar meteorológico — IPMA','IPMA',-8.00,37.10,'https://www.ipma.pt/pt/otempo/obs.radar/'],['Radar e satélite ao vivo','Windy',-8.00,37.10,'https://www.windy.com/-Radar-radar?radar,37.00,-8.00,8']];
 function setWeb(){map.getSource('web').setData({type:'FeatureCollection',features:WEB.map((w,i)=>({type:'Feature',properties:{i},geometry:{type:'Point',coordinates:[w[2],w[3]]}}))})}
 
+/* ---------- aeronaves ao vivo (ADS-B / OpenSky) ---------- */
+let airTimer=null;
+async function loadAir(){
+ try{
+  const r=await fetch('https://opensky-network.org/api/states/all?lamin=36.95&lomin=-9.0&lamax=37.55&lomax=-7.38');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const j=await r.json(),st=j.states||[];
+  const f=st.filter(s=>s[5]!=null&&s[6]!=null&&!s[8]).map(s=>({type:'Feature',properties:{cs:(s[1]||'').trim(),hdg:s[10]??0,alt:s[13]??s[7],spd:s[9],ico:s[0],ori:s[2],vr:s[11]},geometry:{type:'Point',coordinates:[s[5],s[6]]}}));
+  map.getSource('air').setData({type:'FeatureCollection',features:f});$('nAir').textContent=nf(f.length);
+ }catch(e){$('nAir').textContent='—';toast('Voos ao vivo indisponíveis ('+e.message+'). O OpenSky é gratuito mas limita pedidos sem conta; funciona no teu browser.')}
+}
+function airLoop(on){clearInterval(airTimer);airTimer=null;if(on){loadAir();airTimer=setInterval(loadAir,15000)}}
+
+/* ---------- linha de vista (visibilidade sobre o relevo) ---------- */
+function losReset(){S.tool=null;S.losA=null;$('bLOS').setAttribute('aria-pressed','false');map.getCanvas().style.cursor='';map.getSource('los')?.setData(EMPTY);insp.hidden=true}
+function losToggle(){
+ if(S.tool==='los'){losReset();return}
+ S.tool='los';S.losA=null;$('bLOS').setAttribute('aria-pressed','true');map.getCanvas().style.cursor='crosshair';
+ toast('Linha de vista: clica no ponto de observação e depois no alvo (precisa do relevo 3D carregado).');
+}
+function losCompute(a,b){
+ const R=6371000,toR=Math.PI/180;
+ const hav=(p,q)=>{const dLat=(q[1]-p[1])*toR,dLon=(q[0]-p[0])*toR,la1=p[1]*toR,la2=q[1]*toR,x=Math.sin(dLat/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dLon/2)**2;return 2*R*Math.asin(Math.sqrt(x))};
+ const dist=hav(a,b);
+ const y=Math.sin((b[0]-a[0])*toR)*Math.cos(b[1]*toR),x=Math.cos(a[1]*toR)*Math.sin(b[1]*toR)-Math.sin(a[1]*toR)*Math.cos(b[1]*toR)*Math.cos((b[0]-a[0])*toR),brg=(Math.atan2(y,x)/toR+360)%360;
+ const N=Math.max(24,Math.min(400,Math.round(dist/15)));
+ const qe=ll=>{try{const v=map.queryTerrainElevation(ll,{exaggerated:false});return v==null?null:v}catch(e){return null}};
+ const gA=qe(a)??0,gB=qe(b)??0,obs=1.7,tgt=1.7,Reff=R*1.333;let nulls=0,blocked=false,fi=null,maxInt=0;
+ for(let i=1;i<N;i++){const t=i/N,ll=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],g=qe(ll);if(g==null){nulls++;continue}const d=dist*t,bulge=d*(dist-d)/(2*Reff),line=(gA+obs)+((gB+tgt)-(gA+obs))*t,intr=(g+bulge)-line;if(intr>0.5){if(!blocked){blocked=true;fi=d}if(intr>maxInt)maxInt=intr}}
+ return{dist,brg,gA,gB,blocked,fi,maxInt,nulls,N};
+}
+function losDraw(a,b){
+ const r=losCompute(a,b),col=r.blocked?'#ff4d4d':'#4fe08a';
+ map.getSource('los').setData({type:'FeatureCollection',features:[
+  {type:'Feature',properties:{col},geometry:{type:'LineString',coordinates:[a,b]}},
+  {type:'Feature',properties:{col:'#f3b320'},geometry:{type:'Point',coordinates:a}},
+  {type:'Feature',properties:{col},geometry:{type:'Point',coordinates:b}}]});
+ const noElev=r.nulls>r.N*0.5||!(map.getTerrain&&map.getTerrain());
+ const DIR=['N','NE','E','SE','S','SO','O','NO'];
+ openInsp(`<p class="dim">Linha de vista · análise de relevo</p><h3 style="color:${col}">${r.blocked?'Vista obstruída':'Vista desimpedida'}</h3>
+ <dl class="kv"><dt>Distância</dt><dd>${r.dist<1000?Math.round(r.dist)+' m':(r.dist/1000).toFixed(2)+' km'}</dd>
+ <dt>Rumo</dt><dd>${Math.round(r.brg)}° ${DIR[Math.round(r.brg/45)%8]}</dd>
+ <dt>Cota A</dt><dd>${Math.round(r.gA)} m</dd><dt>Cota B</dt><dd>${Math.round(r.gB)} m</dd>
+ ${r.blocked?`<dt>1.ª obstrução</dt><dd>${Math.round(r.fi)} m do ponto A</dd><dt>Intrusão máx.</dt><dd>${Math.round(r.maxInt)} m acima da linha</dd>`:''}</dl>
+ <div class="box">${noElev?'Relevo insuficiente aqui: ativa o modo 3D e espera o terreno carregar. Onde faltam dados usou-se cota 0.':'Cálculo olho-a-olho a 1,7 m de cada lado, sobre o modelo de elevação do terreno, com correção de curvatura e refração. Não entra com edifícios nem vegetação — é a visibilidade do <i>terreno</i>, não uma garantia.'}</div>
+ <p class="dim">Clica em dois novos pontos para outra linha, ou carrega em <b>V</b>/no ícone para desligar.</p>`);
+}
+
 /* ---------- inspetor ---------- */
 const insp=$('insp');
 const close='<button class="x" id="ix" aria-label="Fechar">✕</button>';
@@ -455,8 +514,12 @@ function links(lon,lat,osm){const ll=lat.toFixed(6)+','+lon.toFixed(6);return `<
 const tagTable=t=>'<details><summary>Todas as etiquetas OSM</summary><table>'+Object.entries(t).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')+'</table></details>';
 
 function onClick(e){
- const hit=map.queryRenderedFeatures(e.point,{layers:['cam-pt','al-pt','al-cl','web-pt','spd-pt','emg-pt','trp-pt','sel','osmb','bld','cone-fill'].filter(l=>map.getLayer(l)&&map.getLayoutProperty(l,'visibility')!=='none')});
+ if(S.tool==='los'){const p=[e.lngLat.lng,e.lngLat.lat];
+  if(!S.losA){S.losA=p;map.getSource('los').setData({type:'FeatureCollection',features:[{type:'Feature',properties:{col:'#f3b320'},geometry:{type:'Point',coordinates:p}}]});toast('Ponto A fixado — agora clica no alvo.')}
+  else{losDraw(S.losA,p);S.losA=null}return}
+ const hit=map.queryRenderedFeatures(e.point,{layers:['air-pt','cam-pt','al-pt','al-cl','web-pt','spd-pt','emg-pt','trp-pt','sel','osmb','bld','cone-fill'].filter(l=>map.getLayer(l)&&map.getLayoutProperty(l,'visibility')!=='none')});
  if(!hit.length)return;const f=hit[0],L=f.layer.id;
+ if(L==='air-pt'){const p=f.properties;return openInsp(`<p class="dim">Aeronave · ADS-B ao vivo (OpenSky)</p><h3>${esc(p.cs||p.ico||'—')}</h3><dl class="kv"><dt>Origem</dt><dd>${esc(p.ori||'—')}</dd><dt>Altitude</dt><dd>${p.alt!=null?nf(p.alt)+' m':'—'}</dd><dt>Velocidade</dt><dd>${p.spd!=null?nf(p.spd*3.6)+' km/h':'—'}</dd><dt>Rumo</dt><dd>${p.hdg!=null?Math.round(p.hdg)+'°':'—'}</dd><dt>Subida/descida</dt><dd>${p.vr!=null?(p.vr>0?'+':'')+Math.round(p.vr)+' m/s':'—'}</dd><dt>ICAO24</dt><dd>${esc(p.ico||'—')}</dd></dl><p><a href="https://globe.adsbexchange.com/?icao=${esc(p.ico||'')}" target="_blank" rel="noopener">Seguir no ADS-B Exchange ↗</a></p><p class="dim">Posições públicas de transponders; atualiza a cada 15 s.</p>`)}
  if(L==='cam-pt'||L==='cone-fill')return showCam(f.properties.id);
  if(L==='al-cl'){map.getSource('al').getClusterExpansionZoom(f.properties.cluster_id).then(z=>map.easeTo({center:f.geometry.coordinates,zoom:Math.min(z+.3,18),duration:700}));return}
  if(L==='al-pt')return showAL(f.properties.k);
@@ -588,8 +651,10 @@ document.querySelectorAll('.tog').forEach(b=>b.onclick=()=>{
  else{vis(l,on);
   if(on&&l==='spd')loadPts('spd',`[out:json][timeout:60];(node["highway"="speed_camera"](${BBOX});node["enforcement"="maxspeed"](${BBOX}););out;`,()=>'#ff4d4d','nSpd');
   if(on&&l==='emg')loadPts('emg',`[out:json][timeout:60];nwr["amenity"~"^(police|fire_station|hospital)$"](${BBOX});out center tags;`,t=>t.amenity==='police'?'#5b8cff':t.amenity==='fire_station'?'#ff5a36':'#4fe08a','nEmg');
-  if(on&&l==='trp')loadPts('trp',`[out:json][timeout:90];(node["highway"="bus_stop"](${BBOX});node["railway"~"^(station|halt|tram_stop)$"](${BBOX}););out;`,t=>t.railway?'#36c5f0':'#4fd1a1','nTrp')}
+  if(on&&l==='trp')loadPts('trp',`[out:json][timeout:90];(node["highway"="bus_stop"](${BBOX});node["railway"~"^(station|halt|tram_stop)$"](${BBOX}););out;`,t=>t.railway?'#36c5f0':'#4fd1a1','nTrp');
+  if(l==='air')airLoop(on)}
 });
+$('bLOS').onclick=losToggle;
 $('sR').oninput=e=>{S.R=+e.target.value;$('vR').textContent=S.R+' m';if(S.cams.length)camGeo()};
 $('sA').oninput=e=>{S.A=+e.target.value;$('vA').textContent=S.A+'°';if(S.cams.length)camGeo()};
 const modeBtn=(m,on)=>{const b=document.querySelector('#modes [data-m='+m+']');if(b)b.classList.toggle('on',on)};
@@ -608,7 +673,7 @@ $('help').onclick=e=>{if(e.target.id==='help')$('help').classList.remove('on')};
 $('bExp').onclick=()=>{const feats=[...S.lastGeo,...S.al.map(a=>({type:'Feature',properties:{tipo:'alojamento_local',registo:a.reg,nome:a.nome,modalidade:a.modRaw||a.mod,utentes:a.utentes,morada:a.morada,concelho:a.conc},geometry:{type:'Point',coordinates:[a.lon,a.lat]}})),...S.cams.map(c=>({type:'Feature',properties:{osm:'node/'+c.id,...c.tags},geometry:{type:'Point',coordinates:[c.lon,c.lat]}}))];
  if(!feats.length)return toast('Nada carregado para exportar.');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({type:'FeatureCollection',features:feats})],{type:'application/geo+json'}));a.download='algarve-3d.geojson';a.click();toast(nf(feats.length)+' elementos exportados')};
 addEventListener('keydown',e=>{
- if(e.key==='Escape'){clearSel();$('fontes').classList.remove('on');$('help').classList.remove('on');$('left').classList.remove('on');return}
+ if(e.key==='Escape'){if(S.tool==='los')losReset();clearSel();$('fontes').classList.remove('on');$('help').classList.remove('on');$('left').classList.remove('on');return}
  if(e.target.matches('input,textarea,select'))return;
  const k=e.key.toLowerCase();
  if(k==='/'&&!e.shiftKey){e.preventDefault();$('tSearch').click()}
@@ -617,6 +682,7 @@ addEventListener('keydown',e=>{
  else if(k==='3'||k==='2')set3d(map.getPitch()<10);
  else if(k==='s'||k==='m')setBase(!isSat());
  else if(k==='g')$('bRot').click();
+ else if(k==='v')losToggle();
  else if(k==='r')map.flyTo({center:[-8.2,37.12],zoom:9.3,pitch:50,bearing:-12,duration:1200});
  else if(k==='f'){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}
 });
@@ -626,12 +692,12 @@ const CAT={
  'Mapa e 3D':[['OpenFreeMap (edifícios 3D)','https://openfreemap.org/','Alturas de edifícios do OpenStreetMap em mosaicos vetoriais.'],['Esri Dark Gray Canvas','https://www.arcgis.com/','Fundo escuro.'],['Esri World Imagery','https://www.arcgis.com/','Satélite.'],['Mapzen Terrain Tiles (AWS)','https://registry.opendata.aws/terrain-tiles/','Relevo.'],['Overpass API','https://overpass-api.de/','Consultas ao vivo a pisos, fogos, moradas, câmaras.']],
  'Edifícios e casas':[['INE — BGRI 2021 por quarteirão','https://mapas.ine.pt/download/index2021.phtml','Contagens oficiais de edifícios, alojamentos, famílias e pessoas.'],['INE — Censos 2021','https://www.ine.pt/','Divisões, área e tipologia dos alojamentos por freguesia.'],['Turismo de Portugal — Alojamento Local (RNAL)','https://dados.gov.pt/pt/datasets/estabelecimentos-de-alojamento-local-1/','Registo oficial com nº, modalidade, capacidade e morada. Descarrega e larga no mapa.'],['Idealista / Imovirtual','https://www.idealista.pt/','Plantas e tipologias das frações à venda.'],['SNIT — PDM dos 16 concelhos','https://snit.dgterritorio.gov.pt/','Ordenamento e condicionantes.']],
  'Propriedade':[['Certidão permanente predial','https://www.predialonline.pt/','Titular, frações, áreas e ónus, prédio a prédio (paga).'],['BUPi','https://bupi.gov.pt/','Prédios rústicos georreferenciados.'],['DGT — cadastro predial','https://www.dgterritorio.gov.pt/','Cadastro geométrico (Loulé, São Brás e Tavira no piloto SiNErGIC).'],['Publicações online (empresas)','https://publicacoes.mj.pt/','Sedes e gerências de sociedades proprietárias.'],['CAOP — limites administrativos (GeoJSON)','https://github.com/nmota/caop_GeoJSON','Freguesias e concelhos do Algarve prontos para QGIS, a partir do WFS da DGT.']],
- 'Ruas, trânsito, mar e ar':[['Waze — trânsito ao vivo','https://www.waze.com/live-map/directions?latlng=37.10%2C-8.20',''],['Google Maps — trânsito','https://www.google.com/maps/@37.10,-8.20,10z/data=!5m1!1e1',''],['Infraestruturas de Portugal','https://www.infraestruturasdeportugal.pt/','Condicionamentos na A22 e na EN125.'],['Mapillary','https://www.mapillary.com/','Fotos de rua livres e datadas.'],['ADS-B Exchange','https://globe.adsbexchange.com/?lat=37.10&lon=-8.20&zoom=9','Voos ao vivo.'],['MarineTraffic','https://www.marinetraffic.com/en/ais/home/centerx:-8.2/centery:37.0/zoom:9','Navios ao largo.'],['IPMA','https://www.ipma.pt/','Tempo, mar e avisos.']],
+ 'Ruas, trânsito, mar e ar':[['Waze — trânsito ao vivo','https://www.waze.com/live-map/directions?latlng=37.10%2C-8.20',''],['Google Maps — trânsito','https://www.google.com/maps/@37.10,-8.20,10z/data=!5m1!1e1',''],['Infraestruturas de Portugal','https://www.infraestruturasdeportugal.pt/','Condicionamentos na A22 e na EN125.'],['Mapillary','https://www.mapillary.com/','Fotos de rua livres e datadas.'],['OpenSky Network','https://opensky-network.org/','Rede aberta de ADS-B; alimenta a camada de aeronaves ao vivo deste atlas.'],['ADS-B Exchange','https://globe.adsbexchange.com/?lat=37.10&lon=-8.20&zoom=9','Voos ao vivo, sem filtros.'],['MarineTraffic','https://www.marinetraffic.com/en/ais/home/centerx:-8.2/centery:37.0/zoom:9','Navios ao largo (AIS).'],['VesselFinder','https://www.vesselfinder.com/?lat=37.0&lon=-8.2&zoom=9','AIS de navios, alternativa.'],['IPMA','https://www.ipma.pt/','Tempo, mar e avisos.']],
  'Transportes':[['Vamus Algarve — GTFS (Transitland)','https://www.transit.land/feeds/f-ey-vizur','Horários, rotas e paragens de autocarro de toda a rede do Algarve, em formato GTFS.'],['Vamus Algarve — GTFS (Mobility Database)','https://mobilitydatabase.org/feeds/gtfs/tld-4315','72 rotas de autocarro; feed oficial do operador.'],['Rede de transportes (dados.gov.pt)','https://dados.gov.pt/pt/datasets/rede-de-transportes-publicos-municipal','Redes municipais e intermunicipais.'],['CP — Comboios de Portugal','https://www.cp.pt/','Linha do Algarve e ligações.']],
  'Ambiente, costa e risco':[['APA — águas balneares (WMS/WFS)','https://sniamb.apambiente.pt/','Camada AM_BathingWaters: praias, época balnear e interdições.'],['SNIRH / InfoÁgua','https://snirh.apambiente.pt/','Resultados analíticos da qualidade da água.'],['ICNF — geoportal','https://geocatalogo.icnf.pt/','Áreas ardidas, perigosidade de incêndio e áreas protegidas.'],['APA — SNIAmb geoportal','https://sniamb.apambiente.pt/','REN, zonas inundáveis e ordenamento ambiental.']],
  'Ferramentas OSINT — infraestrutura e rede':[['Shodan','https://www.shodan.io/','Dispositivos e serviços expostos na internet, por IP ou domínio.'],['Censys','https://search.censys.io/','Hosts, certificados e serviços na internet.'],['ZoomEye','https://www.zoomeye.org/','Motor de busca de dispositivos ligados.'],['RIPE Atlas / RIPEstat','https://stat.ripe.net/','Blocos de IP, ASN e rede.'],['Netcraft','https://www.netcraft.com/','Tecnologias, alojamento e histórico de sites.'],['BuiltWith','https://builtwith.com/','Tecnologias usadas por um site.'],['Wappalyzer','https://www.wappalyzer.com/','Stack técnico de um site.']],
  'Ferramentas OSINT — recon e metadados':[['theHarvester','https://github.com/laramies/theHarvester','Recolhe subdomínios e emails de um domínio.'],['SpiderFoot','https://www.spiderfoot.net/','Automação de recolha OSINT.'],['Recon-ng','https://github.com/lanmaster53/recon-ng','Framework de reconhecimento.'],['Maltego','https://www.maltego.com/','Grafos de relações entre entidades.'],['FOCA','https://github.com/ElevenPaths/FOCA','Metadados em documentos públicos.'],['ExifTool','https://exiftool.org/','Metadados (incl. GPS) de imagens e ficheiros.'],['OSINT Framework','https://osintframework.com/','Índice de ferramentas por categoria.']],
- 'Ferramentas OSINT — lugar, empresas e arquivo':[['GeoSpy','https://geospy.ai/','Estima o local de uma fotografia.'],['OpenCorporates','https://opencorporates.com/','Empresas, cargos e titularidade societária.'],['Wayback Machine','https://web.archive.org/','Versões antigas de páginas.'],['Google Dorks','https://www.exploit-db.com/google-hacking-database','Operadores de busca avançada.'],['Flightradar24','https://www.flightradar24.com/','Voos ao vivo e histórico.'],['GitHub code search','https://github.com/search','Código, segredos e repositórios públicos.']]
+ 'Ferramentas OSINT — lugar, empresas e arquivo':[['GeoSpy','https://geospy.ai/','Estima o local de uma fotografia.'],['OpenCorporates','https://opencorporates.com/','Empresas, cargos e titularidade societária.'],['UE — lista consolidada de sanções','https://www.sanctionsmap.eu/','Pessoas e entidades sob medidas restritivas da União Europeia.'],['OFAC / OpenSanctions','https://www.opensanctions.org/','Sanções, PEPs e watchlists agregadas, pesquisável por nome ou empresa.'],['Wayback Machine','https://web.archive.org/','Versões antigas de páginas.'],['Google Dorks','https://www.exploit-db.com/google-hacking-database','Operadores de busca avançada.'],['Flightradar24','https://www.flightradar24.com/','Voos ao vivo e histórico.'],['GitHub code search','https://github.com/search','Código, segredos e repositórios públicos.']]
 };
 $('cat').innerHTML=Object.entries(CAT).map(([k,v])=>`<h2>${esc(k)}</h2><ul class="src">${v.map(s=>`<li><a href="${s[1]}" target="_blank" rel="noopener">${esc(s[0])}</a>${s[2]?`<small>${esc(s[2])}</small>`:''}</li>`).join('')}</ul>`).join('')+
  `<h2>Limites</h2><div class="box">Pisos e fogos vêm do OpenStreetMap e só existem onde alguém os registou; quando faltam, o atlas estima-os e diz que é uma estimativa. As câmaras são localizações mapeadas por voluntários, sem imagem: o cone é calculado a partir da direção declarada, com alcance assumido. O alojamento local vem do OpenStreetMap ou do ficheiro RNAL que importares; ao importar, os campos de titular e contactos são descartados. Não há donos de casas particulares em dados abertos — o caminho legal é a certidão predial. Plantas interiores só por anúncios imobiliários ou por pedido à câmara municipal com interesse legítimo.</div>
