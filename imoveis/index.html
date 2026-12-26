@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Página viva do imóvel</title>
+<meta name="claude:search" content="A property page builder for small estate agencies. The agent fills in a form with price, area, orientation and photos and sees the buyer's page change at once: a 3D house with the sun moving over it, direct sun hours per facade, Portuguese and English text and a WhatsApp enquiry. Deep green-blue, white and terracotta. Also called a listing page generator or single property website.">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2229);--ink:light-dark(#0d2b33,#eef6f6);--mut:light-dark(#4d666d,#a5bcc1);--line:light-dark(#d5e0e2,#28444c);--soft:light-dark(#eaf4f5,#143039);--hot:light-dark(#b93d18,#ff8a62);--btn:#b93d18}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+#app{display:grid;grid-template-columns:350px minmax(0,1fr)}#app.pub{grid-template-columns:minmax(0,1fr)}
+form{padding:20px;background:var(--soft);height:100vh;position:sticky;top:0;overflow-y:auto}
+form h1{font-size:24px;line-height:1.1;margin:0 0 4px}h2{font-size:22px;line-height:1.15;margin:0 0 10px}
+label{display:block;font-size:14px;color:var(--mut);margin-top:10px}label>*{width:100%;color:var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+input,select,textarea,button,.a{font:inherit;font-size:16px;color:inherit;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px}
+textarea{min-height:92px;display:block}
+button,.a{cursor:pointer;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+.main{background:var(--btn);border-color:var(--btn);color:#fff}:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+input[type=range]{padding:0;border:0;accent-color:var(--btn);background:none;width:100%}
+#stage{position:relative;height:min(58vh,560px);min-height:380px;background:#a9d8ea;overflow:hidden}
+canvas{display:block;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#over{position:absolute;left:5%;top:20px;right:5%;color:#0d2b33;pointer-events:none}
+#over h2{font-size:clamp(28px,4vw,48px);font-weight:800;line-height:1.03;letter-spacing:-.02em;margin:0;max-width:18ch}
+#over p{display:inline-block;margin:8px 0 0;background:#ffffffe6;color:#0d2b33;border-radius:8px;padding:2px 10px;font-weight:600}
+#sun{position:absolute;left:16px;right:16px;bottom:16px;max-width:560px;background:var(--bg);border-radius:14px;padding:6px 14px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+#lang{position:absolute;right:16px;top:16px}
+#msg{position:absolute;inset:auto 0 45%;text-align:center;color:#0d2b33;font-weight:600;padding:0 20px}
+.body{padding:28px 5% 48px;max-width:1240px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 40px}
+.price{font-size:40px;font-weight:800;line-height:1;margin:0 0 14px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:14px;margin:0 0 20px}dt{font-size:14px;color:var(--mut)}dd{margin:0;font-weight:800;font-size:20px}
+.pics{grid-column:1/-1;display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory}.pics img{height:300px;border-radius:12px;scroll-snap-align:start;flex:none;max-width:88%;object-fit:cover}
+.side{background:var(--soft);border-radius:16px;padding:20px;align-self:start}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) repeat(3,54px);gap:8px 6px;line-height:1.25;font-size:15px;align-items:center;font-variant-numeric:tabular-nums}.sr span{text-align:center;padding:8px 0;border-radius:8px;font-weight:800;color:#3a2700}.sr small{font-size:14px;color:var(--mut);text-align:center}
+.note{font-size:14px;color:var(--mut)}#text{width:100%;margin:10px 0}.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+#desc{white-space:pre-line;max-width:65ch}footer{padding:18px 5%;border-top:1px solid var(--line);font-size:14px;color:var(--mut)}
+@media(max-width:900px){#app{grid-template-columns:minmax(0,1fr)}#page{order:-1}form{height:auto;position:static}.body{grid-template-columns:minmax(0,1fr);padding-inline:16px}#over{left:16px;right:120px}}
+</style></head><body>
+<div id="app">
+<form id="form"><h1>A página do seu imóvel</h1><p class="note">Preencha e veja a página mudar. O exemplo é fictício.</p>
+<label>Título<input id="title" maxlength="70"></label>
+<label>Título em inglês<input id="titleEn" maxlength="70"></label>
+<label>Localidade<input id="place" maxlength="50"></label>
+<div class="two"><label>Distrito<select id="district"></select></label><label>Preço (€)<input id="price" type="number" min="0" step="1000"></label>
+<label>Tipo<select id="kind"><option value="house">Moradia</option><option value="flat">Apartamento</option></select></label><label>Tipologia<select id="beds"><option>T0</option><option>T1</option><option>T2</option><option>T3</option><option>T4</option><option>T5</option></select></label>
+<label>Área (m²)<input id="area" type="number" min="1"></label><label>Casas de banho<input id="baths" type="number" min="0" max="12"></label>
+<label>Pisos do edifício<input id="floors" type="number" min="1" max="12"></label><label id="lvlBox">Piso da casa<input id="level" type="number" min="0" max="11"></label></div>
+<label>A frente está virada a<select id="front"></select></label>
+<label>Certificado energético<select id="energy"><option>A+</option><option>A</option><option>B</option><option>B-</option><option>C</option><option>D</option><option>E</option><option>F</option><option value="">Em curso</option></select></label>
+<label>Descrição<textarea id="descPt" maxlength="1500"></textarea></label><label>Descrição em inglês<textarea id="descEn" maxlength="1500"></textarea></label>
+<label>Fotografias, até 8<input id="photos" type="file" accept="image/*" multiple></label><button type="button" id="noPhotos" hidden style="margin-top:8px">Tirar fotografias</button>
+<label>Imobiliária<input id="agency" maxlength="60"></label><div class="two"><label>Licença AMI<input id="ami" maxlength="12"></label><label>WhatsApp<input id="phone" inputmode="tel" placeholder="351…"></label></div>
+<p id="saveNote" role="status" style="margin-top:18px"><strong>Quer uma página assim para os seus imóveis?</strong> Responda à mensagem onde recebeu este link.</p></form>
+<main id="page"><div id="stage"><div id="over"><h2 id="h"></h2><p id="sub"></p></div><button id="lang" type="button"></button><div id="msg" role="status"></div><div id="sun"><strong id="clock"></strong><input id="hour" type="range" min="6" max="20" step="0.25" value="15.5"><select id="season"></select></div></div>
+<div class="body"><div class="pics" id="pics" tabindex="0" hidden></div><section><p class="price" id="pr"></p><dl id="facts"></dl><p id="desc"></p></section>
+<section class="side"><h2 id="sunH"></h2><div class="sr" id="sr"></div><p class="note" id="sunN"></p><h2 id="askH" style="margin-top:22px"></h2><textarea id="text" readonly></textarea><div class="row"><a class="a main" id="wa" target="_blank" rel="noopener"></a><button type="button" id="copy"></button></div></section></div><footer id="foot"></footer></main></div>
+<script>/*IMOVEL*/</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module">
+const $=i=>document.getElementById(i),PUB=window.IMOVEL,KEY='pagina-imovel';
+const LAT={Aveiro:40.64,Beja:38.02,Braga:41.55,'Bragança':41.81,'Castelo Branco':39.82,Coimbra:40.21,'Évora':38.57,Faro:37.02,Guarda:40.54,Leiria:39.74,Lisboa:38.72,Portalegre:39.29,Porto:41.15,'Santarém':39.24,'Setúbal':38.52,'Viana do Castelo':41.69,'Vila Real':41.3,Viseu:40.66,'Açores':37.74,Madeira:32.65};
+const DIR={pt:['norte','nordeste','nascente','sudeste','sul','sudoeste','poente','noroeste'],en:['north','north-east','east','south-east','south','south-west','west','north-west']};
+const EX={title:'Moradia com pátio e muita luz',titleEn:'House with a courtyard and great light',place:'São Pedro do Sul',district:'Viseu',price:248000,kind:'house',beds:'T3',area:146,baths:2,floors:2,level:0,front:4,energy:'C',descPt:'Moradia de dois pisos com sala virada a sul, cozinha independente e pátio com limoeiro.\nA dez minutos a pé do centro.',descEn:'Two-storey house with a south-facing living room, separate kitchen and a courtyard with a lemon tree.\nTen minutes on foot from the centre.',agency:'Imobiliária Exemplo',ami:'00000',phone:'',pics:[]};
+let D={...EX,...PUB},V={lang:'pt',hour:15.5,season:1},view=null;
+if(!PUB)try{D={...D,...JSON.parse(localStorage.getItem(KEY))}}catch{}
+const T={pt:{sw:'English',s:['Dez.','Março','Junho'],price:'Preço',beds:'Tipologia',area:'Área',baths:'Casas de banho',energy:'Energia',lvl:'Piso',ground:'R/C',wip:'Em curso',sunH:'Horas de sol direto',side:['Frente','Traseiras','Lado esquerdo','Lado direito'],to:'a',sunN:'Num dia sem nuvens, pela posição do sol. Não conta com prédios, árvores ou relevo à volta.',ask:'Pedir uma visita',wa:'Abrir no WhatsApp',copy:'Copiar mensagem',copied:'Copiado',msg:(t,p)=>`Olá, tenho interesse em "${t}", em ${D.place} (${p}). Podemos marcar uma visita?`,load:'A preparar o modelo 3D…',fail:'O modelo 3D não abriu neste dispositivo.',model:'O modelo 3D é ilustrativo.',hour:'Hora do dia',season:'Mês'},
+en:{sw:'Português',s:['Dec','March','June'],price:'Price',beds:'Type',area:'Area',baths:'Bathrooms',energy:'Energy',lvl:'Floor',ground:'Ground',wip:'In progress',sunH:'Hours of direct sun',side:['Front','Back','Left side','Right side'],to:'',sunN:'On a cloudless day, from the sun position. Nearby buildings, trees and hills are not counted.',ask:'Arrange a visit',wa:'Open in WhatsApp',copy:'Copy message',copied:'Copied',msg:(t,p)=>`Hello, I am interested in "${t}" in ${D.place} (${p}). Could we arrange a visit?`,load:'Preparing the 3D model…',fail:'The 3D model did not open on this device.',model:'The 3D model is illustrative.',hour:'Time of day',season:'Month'}};
+const rad=Math.PI/180,DEC=[-23.44,0,23.44];
+// hora solar; devolve [este, cima, sul]
+const sunDir=(h,s)=>{const la=(LAT[D.district]??39.5)*rad,d=DEC[s]*rad,a=(h-12)*15*rad;return[-Math.cos(d)*Math.sin(a),Math.sin(la)*Math.sin(d)+Math.cos(la)*Math.cos(d)*Math.cos(a),Math.sin(la)*Math.cos(d)*Math.cos(a)-Math.cos(la)*Math.sin(d)]};
+// face: índice da direção (0 = norte, no sentido dos ponteiros)
+const faceSun=(f,s)=>{const b=f*45*rad,e=Math.sin(b),z=-Math.cos(b);let n=0;for(let h=4;h<20;h+=.25){const v=sunDir(h+.125,s);if(v[1]>.03&&v[0]*e+v[2]*z>.02)n++}return n/4};
+console.assert(faceSun(0,0)===0&&faceSun(4,0)>8&&faceSun(2,1)>5&&faceSun(2,1)<6.1,'horas de sol');
+const eur=n=>new Intl.NumberFormat(V.lang==='pt'?'pt-PT':'en-GB',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'}).format(n);
+const add=(p,tag,txt,st)=>{const e=document.createElement(tag);e.textContent=txt;if(st)e.style.cssText=st;p.append(e);return e};
+function draw(){const L=T[V.lang],en=V.lang==='en',ti=(en&&D.titleEn)||D.title,F=+D.front;document.documentElement.lang=V.lang;
+  $('h').textContent=ti;$('sub').textContent=[D.place,D.district!==D.place&&D.district].filter(Boolean).join(', ');$('lang').textContent=L.sw;$('pr').textContent=eur(D.price);
+  $('facts').replaceChildren();for(const[k,v]of[[L.beds,D.beds],[L.area,D.area+' m²'],[L.baths,D.baths],D.kind==='flat'&&[L.lvl,+D.level||L.ground],[L.energy,D.energy||L.wip]].filter(Boolean)){const d=document.createElement('div');add(d,'dt',k);add(d,'dd',v);$('facts').append(d)}
+  $('desc').textContent=(en&&D.descEn)||D.descPt;$('sunH').textContent=L.sunH;$('sunN').textContent=L.sunN+' '+L.model;$('askH').textContent=L.ask;
+  const sr=$('sr');sr.replaceChildren();add(sr,'b','');L.s.forEach(x=>add(sr,'small',x));[[0,F],[1,F+4],[2,F+2],[3,F+6]].slice(0,D.kind==='flat'?2:4).forEach(([i,f])=>{f%=8;add(sr,'div',`${L.side[i]}, ${L.to} ${DIR[V.lang][f]}`.replace('  ',' '));[0,1,2].forEach(s=>{const h=faceSun(f,s);add(sr,'span',h.toLocaleString(V.lang,{maximumFractionDigits:1})+' h',`background:color-mix(in srgb,#ffb92e ${Math.round(12+h/12*88)}%,#f4ead6)`)})});
+  $('text').value=L.msg(ti,eur(D.price));$('text').setAttribute('aria-label',L.ask);$('wa').textContent=L.wa;$('wa').href=`https://wa.me/${String(D.phone).replace(/\D/g,'')}?text=${encodeURIComponent($('text').value)}`;$('copy').textContent=L.copy;
+  $('foot').textContent=[D.agency,D.ami&&'AMI '+D.ami].filter(Boolean).join(', ');
+  $('pics').hidden=!D.pics.length;$('pics').replaceChildren(...D.pics.map((s,i)=>{const m=new Image();m.src=s;m.alt=`${ti} ${i+1}`;return m}));if(!PUB){$('noPhotos').hidden=!D.pics.length;$('lvlBox').hidden=D.kind!=='flat'}
+  $('season').replaceChildren(...L.s.map((x,i)=>new Option(x,i,false,i===V.season)));$('season').setAttribute('aria-label',L.season);$('hour').setAttribute('aria-label',L.hour);clock();view?.build()}
+const clock=()=>{$('clock').textContent=String(Math.floor(V.hour)).padStart(2,'0')+':'+String(V.hour%1*60).padStart(2,'0');view?.light()};
+const F=['title','titleEn','place','district','price','kind','beds','area','baths','floors','level','front','energy','descPt','descEn','agency','ami','phone'],NUM={price:[0,1e9],area:[1,1e5],baths:[0,12],floors:[1,12],level:[0,11]};
+if(PUB){$('form').remove();$('app').className='pub';document.title=D.title}else{
+  $('district').append(...Object.keys(LAT).map(k=>new Option(k,k)));$('front').append(...DIR.pt.map((k,i)=>new Option(k,i)));for(const k of F)$(k).value=D[k];
+  const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch{}};
+  $('form').addEventListener('submit',e=>e.preventDefault());
+  $('form').addEventListener('input',e=>{const k=e.target.id;if(!F.includes(k))return;let v=e.target.value;if(NUM[k]){v=Math.min(NUM[k][1],Math.max(NUM[k][0],Math.round(+v)||NUM[k][0]))}D[k]=v;if(+D.level>=+D.floors)D.level=D.floors-1;keep();draw()});
+  $('form').addEventListener('change',()=>{for(const k in NUM)$(k).value=D[k]});
+  $('photos').onchange=async e=>{for(const f of[...e.target.files].slice(0,8-D.pics.length))try{const b=await createImageBitmap(f),k=Math.min(1,1280/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=b.width*k;c.height=b.height*k;c.getContext('2d').drawImage(b,0,0,c.width,c.height);D.pics.push(c.toDataURL('image/jpeg',.8))}catch{$('saveNote').textContent='Não foi possível abrir '+f.name+'. Use JPG ou PNG.'}e.target.value='';keep();draw()};
+  $('noPhotos').onclick=()=>{D.pics=[];keep();draw()};}
+$('lang').onclick=()=>{V.lang=V.lang==='pt'?'en':'pt';draw()};$('hour').oninput=e=>{V.hour=+e.target.value;clock()};$('season').onchange=e=>{V.season=+e.target.value;clock()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('text').value)}catch{$('text').select();document.execCommand('copy')}$('copy').textContent=T[V.lang].copied};
+async function scene(){const THREE=await import('three'),{OrbitControls}=await import('three/addons/controls/OrbitControls.js');
+  const st=$('stage'),R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.25;st.prepend(R.domElement);R.domElement.setAttribute('aria-hidden','true');
+  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,900),ct=new OrbitControls(cam,R.domElement),C=c=>new THREE.Color(c),M=(c,o)=>new THREE.MeshStandardMaterial({color:c,roughness:.9,...o});ct.enableZoom=ct.enablePan=false;ct.maxPolarAngle=1.5;
+  const hemi=new THREE.HemisphereLight('#d9f1ff','#c4a574',1.5),sun=new THREE.DirectionalLight('#fff',4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.05;Object.assign(sun.shadow.camera,{left:-40,right:40,top:45,bottom:-40,near:1,far:220});sc.add(hemi,sun);sc.fog=new THREE.Fog('#8fd0ea',90,300);
+  const land=new THREE.Mesh(new THREE.CircleGeometry(400,48),M('#a9ad68'));land.rotation.x=-Math.PI/2;land.receiveShadow=true;sc.add(land);
+  const W=M('#fbfaf6'),G=M('#6d9fb2',{roughness:.2}),roof=M('#c4603a'),stone=M('#d8cdb8'),hot=M('#e0532a'),leaf=M('#58793f',{flatShading:true}),bark=M('#6d4f35');let H=new THREE.Group(),dirty=true,sig='';sc.add(H);
+  const box=(w,h,d,m,x,y,z)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;H.add(o);return o};
+  const tree=(x,z,s)=>{const t=new THREE.Mesh(new THREE.CylinderGeometry(.12*s,.2*s,1.8*s,6),bark);t.position.set(x,.9*s,z);H.add(t);for(let i=0;i<3;i++){const c=new THREE.Mesh(new THREE.IcosahedronGeometry(1.25*s,1),leaf);c.position.set(x+(i-1)*.8*s,(2.3+i%2*.5)*s,z+(i%2)*.6*s);c.scale.y=.75;c.castShadow=true;H.add(c)}t.castShadow=true};
+  const api={build(){const s=[D.kind,D.floors,D.level,D.front].join();if(s===sig)return;sig=s;H.traverse(o=>o.geometry?.dispose());sc.remove(H);H=new THREE.Group();sc.add(H);const flat=D.kind==='flat',n=+D.floors,w=flat?22:13,d=flat?12:9,h=n*3;
+      box(w+(flat?6:9),.3,d+(flat?8:13),stone,0,.02,flat?1:2);box(w,h,d,W,0,h/2+.15,0);
+      for(let f=0;f<n;f++){const y=f*3+1.75;const k=flat?4:3;for(let i=0;i<k;i++){const x=(i-(k-1)/2)*w/k,door=!f&&i===1&&!flat;box(door?1.3:w/k*.62,door?2.3:1.5,.14,door?roof:G,x,door?1.3:y,d/2+.02);box(w/k*.4,1.2,.14,G,x,y,-d/2-.02)}
+        for(const q of[-1,1])box(.14,1.2,d*.3,G,q*(w/2+.02),y,0);
+        if(flat){const on=f===+D.level;box(w,.2,2,W,0,f*3+.25,d/2+1);box(w,.85,.08,on?hot:M('#d6e4e6'),0,f*3+.78,d/2+2)}}
+      if(flat){box(w+.4,.35,d+.4,W,0,h+.3,0);box(3,1.6,3,W,-4,h+1.2,-1)}else{const g=new THREE.BufferGeometry(),a=w/2+.5,b=d/2+.5,y=h+.15,t=y+2.5;
+        const P=[[-a,y,b],[a,y,b],[a,t,0],[-a,y,b],[a,t,0],[-a,t,0],[a,y,-b],[-a,y,-b],[-a,t,0],[a,y,-b],[-a,t,0],[a,t,0],[a,y,b],[a,y,-b],[a,t,0],[-a,y,-b],[-a,y,b],[-a,t,0]].flat();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();const r=new THREE.Mesh(g,roof);r.castShadow=true;H.add(r);box(.9,2,.9,W,3.4,h+2.1,-1.6);for(const q of[-1,1])box(.25,1,11,W,q*10.4,.6,3);box(8,1,.25,W,-6.5,.6,8.4);box(8,1,.25,W,6.5,.6,8.4)}
+      tree(flat?-16:-7.6,flat?9:5.6,1);tree(flat?17:16,flat?4:-4,1.7);tree(flat?-19:-16,-9,1.9);tree(5,flat?-13:-12,1.6);
+      H.rotation.y=Math.PI-D.front*45*rad;const R0=Math.max(w*1.9,h*2.3)+17,b=(D.front*45-32)*rad;cam.userData={R0,b,h};place();dirty=true},
+    light(){const v=sunDir(V.hour,V.season),k=Math.min(1,Math.max(0,(v[1]+.06)/.46));sun.position.set(v[0]*90,Math.max(v[1]*90,2),v[2]*90);sun.intensity=v[1]>0?1+3.2*k:0;sun.color=C('#ff9a55').lerp(C('#fff6e6'),Math.min(1,Math.max(0,v[1]*2)));hemi.intensity=.45+1.25*k;const sky=C('#2c4668').lerp(C('#8fd0ea'),k);sc.background=sky;sc.fog.color=sky;$('over').style.color=k<.25?'#fff':'#0d2b33';dirty=true}};
+  function place(){const{R0,b,h}=cam.userData;if(!R0)return;const k=cam.aspect<1?1.5:1;ct.target.set(0,h*.62+1.5,0);cam.position.set(Math.sin(b)*R0*k,h*.6+R0*.36*k,-Math.cos(b)*R0*k);ct.update()}
+  ct.addEventListener('change',()=>dirty=true);const ro=new ResizeObserver(()=>{const w=st.clientWidth,h=st.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();place();dirty=true});ro.observe(st);
+  R.setAnimationLoop(()=>{if(dirty){dirty=false;R.render(sc,cam)}});return api}
+draw();$('msg').textContent=T.pt.load;
+scene().then(v=>{view=v;$('msg').textContent='';view.build();clock()},e=>{console.error(e);$('msg').textContent=T[V.lang].fail;$('sun').hidden=true});
+</script></body></html>
