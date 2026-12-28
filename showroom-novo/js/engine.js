@@ -1,3 +1,4 @@
+import {adaptador} from './adaptar.js';
 import * as THREE from '../vendor/three.js';
 import {Sky,OrbitControls} from '../vendor/core.js';
 import {PROJECT} from './project.js';
@@ -51,7 +52,7 @@ export async function engine(stage){
     snapshot(q=.92){if(api.interior&&!nitido){nitido=true;size();afinar=dirty}api.render();return new Promise(r=>R.domElement.toBlob(r,'image/jpeg',q))},
     stats:()=>({tier,scale:+scale.toFixed(2),pr:+R.getPixelRatio().toFixed(2),calls:R.info.render.calls,tris:R.info.render.triangles,tex:R.info.memory.textures,geo:R.info.memory.geometries}),
     get flying(){return!!anim}};
-  let last=0,acc=0,fr=0,slow=0,bom=0;R.info.autoReset=false;
+  let last=0;const dts=[],ritmo=adaptador();R.info.autoReset=false;
   R.setAnimationLoop(now=>{const dt=Math.min(100,now-last);if(document.hidden||api.hold)return;
     for(const f of api.ticks)f(dt/1000,now);
     if(anim){const k=Math.max(0,Math.min(1,(now-anim.s)/anim.ms));anim.step(k);dirty=2;if(k>=1){const d=anim.done;anim=null;ctl.enabled=!api.lock;ctl.update();d?.()}}else if(!api.lock&&ctl.update())dirty=2;
@@ -60,7 +61,6 @@ export async function engine(stage){
     // parado: a água e a folhagem continuam a mexer a 24 imagens/s nos níveis altos; nos outros, a imagem só é refeita quando algo muda
     if(!dirty&&(Q.low||soft||now-last<(Q.post?40:66)))return;const moving=dirty>0;if(dirty)dirty--;if(afinar)afinar--;last=now;uTime.value=now/1000;R.info.reset();api.render();api.after?.();
     // resolução adaptativa, medida só em movimento contínuo
-    if(moving&&dt<100){acc+=dt;if(++fr===24){const m=acc/24;api.ms=m;acc=fr=0;// acima de 36 ms falta capacidade; 33 ms é o limite do iPhone em poupança de energia. Recupera depois de 5 medições a 60 imagens/s
-      if(m>36){bom=0;if(scale>.55&&++slow>1){scale=Math.max(.55,scale*.85);slow=0;size()}}else{slow=0;if(m<18.5&&scale<1&&++bom>5){bom=0;scale=Math.min(1,scale*1.08);size()}}}}});
+    if(moving&&dt<100){dts.push(dt);if(dts.length===24){const e=scale;scale=ritmo.medir(dts);dts.length=0;if(scale!==e)size()}}});
   R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();api.onLost?.()});
   return api}
