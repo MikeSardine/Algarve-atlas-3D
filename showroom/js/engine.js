@@ -38,7 +38,7 @@ export async function engine(stage){
       uSunDir.value.copy(d);const nt=uNight.value=1-smooth(-.1,.075,y);su.sunPosition.value.copy(d);su.sunPosition.value.y=Math.max(d.y,-.09);
       const lit=smooth(-.012,.06,y);const warm=col('#ff8a45').lerp(col('#ffd3a0'),smooth(.02,.2,y)).lerp(col('#fff3e2'),smooth(.18,.6,y));sun.color.copy(warm);sun.intensity=lit*(1.35+3.1*smooth(0,.4,y));uSunCol.value.copy(warm).multiplyScalar(sun.intensity);
       sun.userData.dir=d.clone();if(y<.02)sun.userData.dir.y=.02;api.shadow();
-      R.toneMappingExposure=.64+.24*(1-k)+.4*nt;
+      R.toneMappingExposure=(.8+.2*(1-k)+.4*nt)*(api.expo?.(y)||1);
       const fog=col('#0f1826').lerp(col('#b9cbd6'),smooth(-.1,.25,y));fog.lerp(col('#e2b48c'),smooth(-.08,.04,y)*(1-smooth(.06,.32,y))*.6);fog.multiplyScalar(.35+1.05*k);sc.fog.color.copy(fog);
       gnd.material.color.set('#a8926c').multiplyScalar(.12+sun.intensity*(Math.max(0,y)*.42+.05));hill.material.color.set('#55603f').multiplyScalar(.06+.62*k);
       const key=day+hour.toFixed(2);if(key!==envKey&&!(api.playing&&day===envKey.slice(0,10)&&Math.abs(hour-envKey.slice(10))<.2)){envKey=key;su.showSunDisc.value=0;su.rayleigh.value=.55;const o=env;env=pm.fromScene(es,0,.5,9000,{size:256});su.showSunDisc.value=1;su.rayleigh.value=1.15;sc.environment=env.texture;o?.dispose()}sc.environmentIntensity=.98+4.2*nt;dirty=2;api.onLight?.(k,s)},
@@ -52,9 +52,9 @@ export async function engine(stage){
     stats:()=>({tier,scale:+scale.toFixed(2),calls:R.info.render.calls,tris:R.info.render.triangles,tex:R.info.memory.textures,geo:R.info.memory.geometries}),
     get flying(){return!!anim}};
   let last=0,acc=0,fr=0,slow=0;R.info.autoReset=false;
-  R.setAnimationLoop(now=>{const dt=Math.min(100,now-last);if(document.hidden)return;
+  R.setAnimationLoop(now=>{const dt=Math.min(100,now-last);if(document.hidden||api.hold)return;
     for(const f of api.ticks)f(dt/1000,now);
-    if(anim){const k=Math.min(1,(now-anim.s)/anim.ms);anim.step(k);dirty=2;if(k>=1){const d=anim.done;anim=null;ctl.enabled=!api.lock;ctl.update();d?.()}}else if(!api.lock&&ctl.update())dirty=2;
+    if(anim){const k=Math.max(0,Math.min(1,(now-anim.s)/anim.ms));anim.step(k);dirty=2;if(k>=1){const d=anim.done;anim=null;ctl.enabled=!api.lock;ctl.update();d?.()}}else if(!api.lock&&ctl.update())dirty=2;
     // parado: a água e a folhagem continuam a mexer a 24 imagens/s nos níveis altos; nos outros, a imagem só é refeita quando algo muda
     if(!dirty&&(Q.low||soft||now-last<(Q.post?40:66)))return;const moving=dirty>0;if(dirty)dirty--;last=now;uTime.value=now/1000;R.info.reset();api.render();api.after?.();
     // resolução adaptativa, medida só em movimento contínuo

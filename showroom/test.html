@@ -1,4 +1,0 @@
-<!DOCTYPE html><body style="margin:0"><div id="s" style="width:100vw;height:100vh"></div><script type="module">
-import {scene} from './js/view.js';const p=new URLSearchParams(location.search),n=s=>s.split(',').map(Number);
-try{const v=await scene(document.getElementById('s'));window.v=v;const {E}=v;E.R.setAnimationLoop(null);window.shot=(c,a,f,d,h)=>{E.cam.position.set(...c);E.ctl.target.set(...a);E.cam.fov=f;E.cam.updateProjectionMatrix();E.cam.lookAt(...a);E.light(d,h);E.R.info.reset();E.render();return E.stats()};window.ok=1}catch(e){window.err=e.stack;console.error(e)}
-</script>

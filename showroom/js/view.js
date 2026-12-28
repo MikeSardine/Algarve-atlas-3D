@@ -12,7 +12,7 @@ export const ramp=t=>{t=Math.min(.9999,Math.max(0,t))*4;return RAMP[t|0].clone()
 export async function scene(stage,onStep=()=>{}){
   const E=await engine(stage),{sc,Q,cam,ctl}=E;onStep(.15);const B=buildings(sc,H);onStep(.35);await new Promise(r=>setTimeout(r));terrain(sc,Q);sea(sc);pool(sc,Q);onStep(.5);await new Promise(r=>setTimeout(r));vegetation(sc,Q);cars(sc);sc.updateMatrixWorld(true);onStep(.7);await Promise.race([ready(),new Promise(r=>setTimeout(r,9000))]);onStep(.9);
   // ---- estado visual por fração, com transição ----
-  const n=B.S.n,cur=B.S.a,tgt=new Float32Array(cur.length),slotInfo=[];units.forEach(u=>slotInfo[u.i]={b:u.b.i,f:u.fl,u});PROJECT.blocks.forEach((b,i)=>{for(let f=0;f<=nf;f++)slotInfo[B.common(i,f)]={b:i,f}});
+  const n=B.S.n,cur=B.S.a,tgt=new Float32Array(cur.length),slotInfo=[];units.forEach(u=>{slotInfo[u.i]={b:u.b.i,f:u.fl,u};slotInfo[B.fake+u.i]={b:u.b.i,f:u.fl,k:u}});PROJECT.blocks.forEach((b,i)=>{for(let f=0;f<=nf;f++)slotInfo[B.common(i,f)]={b:i,f}});
   const lit=units.map((u,i)=>{const r=(Math.sin(i*91.7)*43758.5)%1;return Math.abs(r)<.25?.05:.5+Math.abs(r)*.6});
   const line=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1,1,1)),new THREE.LineBasicMaterial({color:'#e2bd77',transparent:true,opacity:0,toneMapped:false}));line.renderOrder=9;sc.add(line);let hover=null;
   E.ticks.push(dt=>{const k=1-Math.exp(-dt*5);let m=0;for(let i=0;i<cur.length;i++){const d=tgt[i]-cur[i];if(Math.abs(d)>.0008){cur[i]+=d*k;m=1}else cur[i]=tgt[i]}if(m){B.S.push();E.invalidate();place()}
@@ -31,12 +31,14 @@ export async function scene(stage,onStep=()=>{}){
   const api={E,B,S:null,inside:null,views,
     sunHours(u,day){const k=u.i+day;if(!cache.has(k)){sc.updateMatrixWorld();cache.set(k,hours(day,eyeSun(u)))}return cache.get(k)},
     facade(u,day){const k='f'+u.i+day;if(!cache.has(k))cache.set(k,{s:hours(day,front(u.b,u.x,u.fl*FH+1.4,u.front+.2)),n:hours(day,front(u.b,u.x,u.fl*FH+1.4,u.zc-u.d/2-.2))});return cache.get(k)},
+    hoursAt:(day,p)=>hours(day,p),ray,
     light(playing){const S=api.S;E.playing=playing;E.light(S.day,S.hour)},
     paint(match){const S=api.S,sel=units.find(u=>u.id===S.sel),bl=sel?sel.b.k:S.block,bi=PROJECT.blocks.findIndex(b=>b.k===bl),ex=S.floor!=null&&!sel,mx=S.heat?Math.max(1,...units.map(u=>api.sunHours(u,S.day))):0,out=S.balcony||api.inside;
       for(let i=0;i<n;i++){const q=slotInfo[i],on=bi<0||q.b===bi,u=q.u;let dy=0,vis=1,mix=0,clay=0,c=C('#fff');if(ex&&q.b===bi)dy=q.f*1.1+(q.f>S.floor?6.5:0);
-        if(!out){if(!on)clay=.6;if(ex&&on&&q.f!==S.floor)clay=.5;if(sel&&on&&u!==sel){clay=.25;vis=.5}}
-        if(u&&!out){if(S.heat){c=ramp(api.sunHours(u,S.day)/mx);mix=on?1.82:1.4}else if(S.states&&match(u)&&on&&!sel){c=C(COL[u.st]);mix=1}}
-        tgt.set([dy,vis,mix,u?lit[i]:.6],i*4);tgt.set([c.r,c.g,c.b,clay],(n+i)*4);if(u)u.hit.position.y=u.hit.userData.y+dy}
+        if(!out){if(!on)clay=.6;if(ex&&on&&q.f!==S.floor)clay=.5;if(sel&&on&&u!==sel){clay=.8;vis=.5}}
+        const I=api.inside;if(I&&q.b===I.u.b.i&&(q.k===I.u||I.doll&&q.f>I.u.fl))vis=0;if(sel&&q.k===sel&&!out)clay=0,vis=1;
+        if(u&&!out){if(S.heat){c=ramp(api.sunHours(u,S.day)/mx);mix=on?1.6:1.3}else if(S.states&&match(u)&&on&&!sel){c=C(COL[u.st]);mix=1}}
+        tgt.set([dy,vis,mix,u||q.k?lit[(u||q.k).i]:.6],i*4);tgt.set([c.r,c.g,c.b,clay],(n+i)*4);if(u)u.hit.position.y=u.hit.userData.y+dy}
       uDith.value=sel&&!out?1:0;sc.updateMatrixWorld();place();E.invalidate(3)},
     focus(ms){const S=api.S,u=units.find(u=>u.id===S.sel),b=PROJECT.blocks.find(b=>b.k===S.block),v=u&&S.balcony?views.balcony(u):u?views.unit(u):b&&S.floor!=null?views.floor(b,S.floor):b?views.block(b):views.home(),bal=!!(u&&S.balcony);
       Object.assign(ctl,{minDistance:0,maxDistance:9999,maxPolarAngle:Math.PI});const p=b||u?.b;E.shadow(p?{x:p.x,y:p.y0+4,z:p.z+4,r:bal?70:46}:{x:0,y:4,z:4,r:92});

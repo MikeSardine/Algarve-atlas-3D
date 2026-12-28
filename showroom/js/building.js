@@ -16,11 +16,11 @@ export class Kit{constructor(){this.m={}}
     for(let i=0;i<p.count;i++){const a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i)),X=p.getX(i)+slot*.37,Y=p.getY(i),Z=p.getZ(i)+slot*.61;let U=b>a&&b>c?[X,Z]:a>c?[Z,Y]:[X,Y];if(grain)U=[U[1],U[0]];uv.setXY(i,U[0],U[1])}
     g.setAttribute('aS',new THREE.BufferAttribute(new Float32Array(p.count).fill(slot),1));(this.m[mat]??=[]).push(g.index?g.toNonIndexed():g);return g}
   box(mat,w,h,d,x,y,z,o={}){return this.add(mat,bevel(w,h,d,o.b),x,y,z,o)}
-  build(M,par,depth,cast={}){for(const k in this.m){const g=mergeGeometries(this.m[k]);this.m[k].forEach(q=>q.dispose());const o=new THREE.Mesh(g,M[k]);o.name=k;o.castShadow=!['glass','rail','curtain','inner','lamp','floor','fabric'].includes(k)&&cast[k]!==false;o.receiveShadow=true;if(M[k].transparent)o.renderOrder=k==='curtain'?1:k==='glass'?2:3;if(depth)o.customDepthMaterial=depth;par.add(o)}this.m={}}}
+  build(M,par,depth,cast={}){for(const k in this.m){const g=mergeGeometries(this.m[k]);this.m[k].forEach(q=>q.dispose());const o=new THREE.Mesh(g,M[k]);o.name=k;o.castShadow=!['glass','rail','curtain','inner','lamp','floor','fabric','skin'].includes(k)&&cast[k]!==false;o.receiveShadow=true;if(M[k].transparent)o.renderOrder=k==='curtain'?1:k==='glass'?2:3;if(depth)o.customDepthMaterial=depth;par.add(o)}this.m={}}}
 const R=s=>()=>(s=s*16807%2147483647)/2147483647;
 
 export function buildings(sc,H){
-  const nb=PROJECT.blocks.length,nf=PROJECT.floors.length,common=(b,f)=>units.length+b*(nf+1)+f,S=new Slots(units.length+nb*(nf+1)),M=buildingMats(S),depth=slotDepth(S),solids=[],hits=[],rnd=R(11);
+  const nb=PROJECT.blocks.length,nf=PROJECT.floors.length,common=(b,f)=>units.length+b*(nf+1)+f,fake=units.length+nb*(nf+1),S=new Slots(fake+units.length),M=buildingMats(S),depth=slotDepth(S),solids=[],hits=[],rnd=R(11);
   const hidden=new THREE.MeshBasicMaterial({visible:false});
   const solid=(w,h,d,x,y,z,G)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),hidden);o.position.set(x,y,z);G.add(o);return o};
   PROJECT.blocks.forEach((b,bi)=>{const G=new THREE.Group(),y0=H(b.x,b.z)+.7;G.position.set(b.x,y0,b.z);G.rotation.y=b.r;sc.add(G);b.G=G;b.i=bi;b.y0=y0;
@@ -53,7 +53,7 @@ export function buildings(sc,H){
       for(const q of w.op){const v=VOID[q.t],a=q.c-q.w/2,b2=q.c+q.w/2;seg(c,a,0,hh);seg(a,b2,v.s+v.h,hh);seg(a,b2,0,v.s);c=b2;win(q,X+q.c,y+v.s,w.at<.01?-1:1,z)}seg(c,w.e,0,hh)}
     // paredes entre frações, prolongadas até à varanda
     for(const e of[-1,1]){K.box('plaster',.1,FH-.3,u.d,u.x+e*(u.w/2-.05),y+(FH-.3)/2,u.zc,o);const l=top?1.5:bd;K.box(g?'stone':'plaster',.12,FH-.3,l,u.x+e*(u.w/2-.06),y+(FH-.3)/2,f+l/2,{slot:s,b:.012})}
-    for(const e of[-1,1])if(Math.abs(u.x+e*u.w/2)>14.4)K.box('plaster',.07,FH+.004,u.d+.02,u.x+e*(u.w/2+.03),y+FH/2-.3,u.zc,{slot:s,b:.002});
+    for(const e of[-1,1])if(Math.abs(u.x+e*u.w/2)>14.4)K.add('skin',new THREE.BoxGeometry(.07,FH+.04,u.d+.02),u.x+e*(u.w/2+.03),y+FH/2-.3,u.zc,o);
     function win(q,x,yb,dir,z){const v=VOID[q.t],w=q.w,h=v.h,zo=z+dir*.02,out=z+dir*.17,fr=(W,HH,D,xx,yy,zz)=>K.box('metal',W,HH,D,xx,yy,zz,{slot:s,b:.004});
       if(q.t==='entry'){K.box('wood',w-.06,h-.04,.07,x,yb+h/2,zo,{slot:s,grain:1});fr(w,.05,.12,x,yb+h-.025,zo);fr(.05,h,.12,x-w/2+.025,yb+h/2,zo);fr(.05,h,.12,x+w/2-.025,yb+h/2,zo);K.box('steel',.03,.5,.04,x+w/2-.16,yb+1.05,zo+dir*.07,o);K.add('lamp',new THREE.CylinderGeometry(.05,.05,.16,12),x+w/2+.25,yb+1.9,out+dir*.05,o);return}
       fr(w,.055,.12,x,yb+h-.028,zo);fr(w,.05,.12,x,yb+.025,zo);fr(.055,h,.12,x-w/2+.028,yb+h/2,zo);fr(.055,h,.12,x+w/2-.028,yb+h/2,zo);
@@ -62,11 +62,12 @@ export function buildings(sc,H){
       if(q.t==='slide'){ // cortinas de linho e persianas de lâminas de madeira
         for(const e of[-1,1]){const cw=w*(.16+rnd()*.12),seg=Math.ceil(cw/.05),cg=new THREE.PlaneGeometry(cw,h-.05,seg,1),p=cg.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,Math.sin(p.getX(i)*38+u.i)*.045);cg.computeVertexNormals();K.add('curtain',cg,x+e*(w/2-cw/2),yb+h/2,z-dir*.32,o)}
         if(w<2.7&&!top){const sw=w*.5,sx=x+(rnd()<.5?-1:1)*(w/2-sw/2+.05),zz=out+.05;fr(sw,.04,.05,sx,yb+.05,zz);fr(sw,.04,.05,sx,yb+h,zz);for(let i=0;i*.075<sw-.03;i++)K.box('wood',.032,h-.04,.045,sx-sw/2+.03+i*.075,yb+h/2+.02,zz,{slot:s,b:.004,grain:1})}}
-      if(q.t!=='winhi'){ // interior visível atrás do vidro
-        const dd=q.t==='slide'?4.6:3,zi=z-dir*(dd/2+.16),W=w+.9,hh=FH-.32,I=(a,b2,c2,r,m='inner')=>{const pg=new THREE.PlaneGeometry(a,b2);K.add(m,pg,...c2,{slot:s,...r})};
+      const fs=fake+u.i;
+      if(q.t!=='winhi'){ // interior visível atrás do vidro; estado próprio, para desaparecer durante a visita
+        const dd=q.t==='slide'?4.6:3,zi=z-dir*(dd/2+.16),W=w+.9,hh=FH-.32,I=(a,b2,c2,r,m='inner')=>{const pg=new THREE.PlaneGeometry(a,b2);K.add(m,pg,...c2,{slot:fs,...r})};
         I(W,hh,[x,y+hh/2,z-dir*(dd+.14)],{ry:dir>0?0:Math.PI});I(dd,hh,[x-W/2,y+hh/2,zi],{ry:Math.PI/2});I(dd,hh,[x+W/2,y+hh/2,zi],{ry:-Math.PI/2});I(W,dd,[x,y+hh,zi],{rx:Math.PI/2});I(W,dd,[x,y+.02,zi],{rx:-Math.PI/2},'floor');
-        if(q.t==='slide'){const wide=w>2.8;if(wide){K.box('fabric',Math.min(2.4,w*.6),.4,.9,x-.2,y+.25,z-2.5,{slot:s,b:.06});K.box('fabric',Math.min(2.4,w*.6),.42,.2,x-.2,y+.62,z-2.9,{slot:s,b:.06});K.box('wood',1,.32,.6,x-.1,y+.2,z-1.4,{slot:s,b:.02})}else{K.box('fabric',1.5,.42,2,x,y+.35,z-3.4,{slot:s,b:.07});K.box('wood',1.6,1,.08,x,y+.6,z-4.45,{slot:s,b:.02})}
-          K.add('lamp',new THREE.CylinderGeometry(.16,.22,.24,20),x+(wide?w*.36:.95),y+(wide?1.5:.8),z-3.6,o)}}}
+        if(q.t==='slide'){const wide=w>2.8;if(wide){K.box('fabric',Math.min(2.4,w*.6),.4,.9,x-.2,y+.25,z-2.5,{slot:fs,b:.06});K.box('fabric',Math.min(2.4,w*.6),.42,.2,x-.2,y+.62,z-2.9,{slot:fs,b:.06});K.box('wood',1,.32,.6,x-.1,y+.2,z-1.4,{slot:fs,b:.02})}else{K.box('fabric',1.5,.42,2,x,y+.35,z-3.4,{slot:fs,b:.07});K.box('wood',1.6,1,.08,x,y+.6,z-4.45,{slot:fs,b:.02})}
+          K.add('lamp',new THREE.CylinderGeometry(.16,.22,.24,20),x+(wide?w*.36:.95),y+(wide?1.5:.8),z-3.6,{slot:fs})}}}
     // guarda de vidro com perfil inferior e corrimão
     const rz=f+bd-.09,rw=u.w-.28,np=Math.round(rw/1.5);K.box('metal',rw,.1,.07,u.x,y+.07,rz,{slot:s,b:.006});K.box('steel',rw,.035,.05,u.x,y+1.1,rz,{slot:s,b:.008});for(let i=0;i<np;i++)K.add('rail',new THREE.PlaneGeometry(rw/np-.02,.98),u.x-rw/2+rw/np*(i+.5),y+.6,rz,o);
     // terraço do último piso: pérgula em madeira
@@ -80,4 +81,4 @@ export function buildings(sc,H){
     const a=solid(u.w-.12,FH-.12,u.d,u.x,y+FH/2,u.zc,G),sl=solid(u.w-.12,.22,bd,u.x,y+.08,f+bd/2,G),l2=top?1.5:bd;solids.push(a,sl,solid(.2,FH-.1,l2,u.x-u.w/2+.1,y+FH/2,f+l2/2,G),solid(.2,FH-.1,l2,u.x+u.w/2-.1,y+FH/2,f+l2/2,G));
     if(top)solids.push(solid(u.w,.2,1.7,u.x,y+FH,f+.8,G));
     const h=solid(u.w,FH,u.d+bd,u.x,y+FH/2,u.zc+bd/2,G);h.userData={u,y:h.position.y};hits.push(h);u.hit=h}
-  return {S,M,common,solids,hits}}
+  return {S,M,common,fake,solids,hits}}

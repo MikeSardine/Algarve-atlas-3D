@@ -21,8 +21,8 @@ export function slotDepth(S){const m=new THREE.MeshDepthMaterial({depthPacking:T
 // vidro: transparente de frente, espelho em ângulo rasante (Fresnel)
 const fresnel=s=>{s.fragmentShader=s.fragmentShader.replace('#include <opaque_fragment>',`float fr=pow(1.-saturate(abs(dot(normal,normalize(vViewPosition)))),5.);diffuseColor.a=clamp(opacity+(1.-opacity)*fr+.35*saturate(luminance(outgoingLight)-.25),0.,1.);\n#include <opaque_fragment>`)};
 export function buildingMats(S){const s=(m,o)=>slotted(m,S,o),std=o=>new THREE.MeshStandardMaterial(o),v2=x=>new THREE.Vector2(x,x);
-  return {
-    plaster:s(pbr('plaster',2.6,{color:'#f6efe2',normalScale:v2(.55)})),
+  const plaster=s(pbr('plaster',2.6,{color:'#f6efe2',normalScale:v2(.55)}));return {
+    plaster,skin:plaster,
     stone:s(pbr('stone',2.8,{color:'#f0dcb9',normalScale:v2(.9)})),
     deck:s(pbr('concrete',3,{color:'#cfc6b6',normalScale:v2(.35)})),
     concrete:s(pbr('concrete',4,{color:'#c9c5bd'})),

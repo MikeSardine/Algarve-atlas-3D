@@ -15,7 +15,7 @@ const PATHS=[[[[24,-46],[25,-20],[25,3]],2.4,'paving'],[[[-46,1],[-20,2.5],[-1,3
 const distSeg=(x,z,a,b)=>{const dx=b[0]-a[0],dz=b[1]-a[1],t=Math.min(1,Math.max(0,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));return Math.hypot(x-a[0]-t*dx,z-a[1]-t*dz)};
 const onPath=(x,z,m=0)=>PATHS.some(([p,w])=>p.slice(1).some((q,i)=>distSeg(x,z,p[i],q)<w/2+m));
 const onPad=(x,z,m=0)=>Math.abs(x-POOL.x)<PAD[0]/2+m&&Math.abs(z-POOL.z)<PAD[1]/2+m;
-const lawnAt=(x,z)=>Math.max(0,1-Math.hypot(Math.max(0,Math.abs(x+1)-42),Math.max(0,Math.abs(z-10)-34))/8);
+const lawnAt=(x,z)=>Math.max(0,1-Math.hypot(Math.max(0,Math.abs(x+1)-46),Math.max(0,Math.abs(z-14)-42))/9);
 
 export function terrain(sc,Q){
   const mat=new THREE.MeshStandardMaterial({roughness:1,vertexColors:true});
@@ -28,7 +28,7 @@ float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i
 float fbm(vec2 p){return vn(p)*.5+vn(p*2.13+7.)*.3+vn(p*4.7+3.)*.2;}
 vec3 two(sampler2D t,vec2 p,float n){return mix(texture2D(t,p).rgb,texture2D(t,mat2(.8,.6,-.6,.8)*p*.37+.3).rgb,n);}`)
     .replace('#include <color_fragment>',`float n1=fbm(vW.xz*.045),n2=fbm(vW.xz*.31+20.);vec3 g=two(tG,vW.xz*.22,.35+.3*n2);g=mix(vec3(dot(g,vec3(.3,.6,.1))),g,.62)*vec3(1.12,1.12,1.);
-vec3 lawn=g*mix(vec3(1.3,1.35,1.05),vec3(1.9,1.7,1.15),n2*.8);vec3 wild=mix(two(tD,vW.xz*.17,.4)*vec3(1.55,1.6,1.5),g*vec3(2.5,2.25,1.5),smoothstep(.3,.6,n1*.65+n2*.35)*.85);
+vec3 lawn=g*mix(vec3(1.75,1.95,1.25),vec3(2.35,2.3,1.4),n2*.8);vec3 wild=mix(two(tD,vW.xz*.17,.4)*vec3(1.75,1.7,1.5),g*vec3(2.5,2.35,1.5),smoothstep(.3,.6,n1*.65+n2*.35)*.85);
 vec3 sand=two(tS,vW.xz*.12,.5)*vec3(1.75,1.75,1.8);vec3 col=mix(wild,lawn,smoothstep(.25,.75,vColor.r+(n2-.5)*.5));col=mix(col,sand,smoothstep(.3,.7,vColor.g+(n2-.5)*.35));col*=.82+.36*n1;diffuseColor.rgb*=col*(1.-.45*vColor.b);`)
     .replace('#include <normal_fragment_maps>',`vec3 mn=mix(texture2D(nD,vW.xz*.17).xyz,texture2D(nG,vW.xz*.3).xyz,vColor.r)*2.-1.;normal=normalize(normal+mat3(viewMatrix)*vec3(mn.x,0.,-mn.y)*.7);`)};
   const make=(w,d,cx,cz,nx,nz,hole)=>{const g=new THREE.PlaneGeometry(w,d,nx,nz);g.rotateX(-PI/2);g.translate(cx,0,cz);const p=g.attributes.position,c=new Float32Array(p.count*3);
@@ -45,7 +45,7 @@ vec3 sand=two(tS,vW.xz*.12,.5)*vec3(1.75,1.75,1.8);vec3 col=mix(wild,lawn,smooth
   bar(-120,-47.55,120,-47.55,.16,.3,'curb');bar(-160,-58.9,160,-58.9,.16,.3,'curb');for(let i=0;i<=16;i++)if(i%8)K.box('white',.1,.012,4.6,-42+i*5.25/2+0,H(0,-50)+.07,-50.1,{b:.002});else bar(-42+i*5.25/2,-52.6,-42+i*5.25/2,-47.7,1.1,.26,'curb',5);
   for(let x=-156;x<156;x+=8)K.box('white',3,.012,.12,x,H(x,-55.5)+.065,-55.5,{b:.002});
   // muros baixos de pedra que delimitam o jardim
-  for(const s of[-1,1]){bar(s*47,-43,s*47,38,.4,.95,'stone',3);bar(s*47,-43,s*28,-43,.4,.95,'stone',3)}
+  for(const s of[-1,1]){bar(s*47,-43,s*47,38,.4,.95,'stone',1.4);bar(s*47,-43,s*28,-43,.4,.95,'stone',1.4)}
   // iluminação exterior: balizadores ao longo dos caminhos
   const bol=[];for(const [p,w,m] of PATHS.slice(0,3)){const crv=new THREE.CatmullRomCurve3(p.map(q=>V(q[0],0,q[1])),false,'centripetal'),n=Math.floor(crv.getLength()/6);for(let i=0;i<=n;i++){const q=crv.getPointAt(i/n),t=crv.getTangentAt(i/n),s=i%2?1:-1;bol.push([q.x-t.z*s*(w/2+.3),q.z+t.x*s*(w/2+.3)])}}
   for(let x=-36;x<=36;x+=18)bol.push([x,-45]);
@@ -125,6 +125,7 @@ export function vegetation(sc,Q){const r=rng(7),at={},put=(k,x,z,s=1,dy=0)=>{con
   for(const x of[-15.6,15.6])for(let i=0;i<5;i++)put(i%2?'boug':'bush',POOL.x+x,POOL.z+1.8+i*.9,.75,POOL.y+.55-H(POOL.x+x,POOL.z+1.8+i*.9));
   for(let i=0;i<34;i++)put(i%3?'bush':'lav',-19+i*1.1,POOL.z-7.4-r()*.5,1);
   for(let i=0;i<60;i++){const s=i%2?1:-1;put(i%5?'bush':'boug',s*46.1,-42+i*1.35,1.25+r()*.4)}
+  for(const b of PROJECT.blocks){const c=Math.cos(b.r),s=Math.sin(b.r);for(const e of[-1,1])for(const [k,Z,z] of[['cypress',-3.4,.8],['cypress',-1.2,.92],['cypress',1,.78],['olive',5.5,.8]]){const X=e*20.2;put(k,b.x+X*c+Z*s,b.z-X*s+Z*c,z)}}
   // envolvente: sequeiro algarvio com alfarrobeiras, oliveiras e pinheiros
   let n=0,g=0;const far=Q.trees;while(n<far&&g++<9000){const near=n<far*.22,fr=r(),x=(r()-.5)*(near?150:fr<.72?430:1000),z=near?r()*128-66:64-r()*(fr<.72?240:460);if(z>66-6*Math.sin(x*.035)||(z>-64&&Math.abs(x)<49&&z<62)||z>-61&&z<-44||x<-46&&z>4&&x>-125||!free(x,z,2.5))continue;const q=r();put(q<.36?'olive':q<.62?'carob':q<.8?'pine':'bush',x,z,q<.8?.95+r()*.5:1.6+r()*1.2);n++}
   const f=tex('foliage',true);f.anisotropy=4;const leafM=windy(new THREE.MeshStandardMaterial({map:f,alphaTest:.42,roughness:.92,side:THREE.DoubleSide,vertexColors:true,envMapIntensity:1.35})),barkM=pbr('bark',1,{color:new THREE.Color(1.9,1.75,1.55)});barkM.map.repeat.set(2,1);
@@ -132,7 +133,7 @@ export function vegetation(sc,Q){const r=rng(7),at={},put=(k,x,z,s=1,dy=0)=>{con
   const O=new THREE.Object3D(),tint=new THREE.Color();let tris=0;
   for(const key in at){const lod=key.endsWith('~'),k=key.replace('~',''),nv=lod?1:3;for(let v=0;v<nv;v++){const list=at[key].filter((_,i)=>i%nv===v);if(!list.length)continue;const sp=species(k,v+1+k.length*3,lod);for(const [geo,mat,leaf] of[[sp.leaves,leafM,1],[sp.bark,barkM,0]]){if(!geo)continue;const im=new THREE.InstancedMesh(geo,mat,list.length);list.forEach(([x,z,s,a,dy,q],i)=>{O.position.set(x,H(x,z)+dy-.03,z);O.rotation.set((q-.5)*.08,a,(q-.5)*.07);O.scale.set(s,s*(.92+q*.18),s);O.updateMatrix();im.setMatrixAt(i,O.matrix);if(leaf)im.setColorAt(i,tint.setRGB(1.02+q*.32,1.06+q*.2,.92+q*.12))});im.castShadow=!lod||k!=='bush';im.receiveShadow=true;if(leaf)im.customDepthMaterial=dep;im.computeBoundingSphere();sc.add(im);tris+=(geo.index.count/3)*list.length}}}
   // relva: tufos junto aos edifícios, só nos níveis altos
-  if(Q.grass){const g1=new THREE.PlaneGeometry(.55,.26);g1.translate(0,.12,0);const g2=g1.clone().rotateY(PI/2),gg=mergeGeometries([g1,g2]),n=gg.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);gg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n.count*3).fill(1),3));const gm=windy(new THREE.MeshStandardMaterial({map:tex('grass',true),alphaTest:.35,side:THREE.DoubleSide,roughness:1,vertexColors:true,envMapIntensity:.7}));if(Q.a2c)gm.alphaToCoverage=true;const im=new THREE.InstancedMesh(gg,gm,Q.grass);let i=0,t=0;while(i<Q.grass&&t++<Q.grass*5){const wild=r()<.36,x=wild?(r()-.5)*230:(r()-.5)*92-1,z=wild?r()*160-66:r()*84-40;if(!free(x,z,.25)||wild&&(lawnAt(x,z)>.4||z>78||z>-60&&z<-46))continue;O.position.set(x,H(x,z)-.02,z);O.rotation.set(0,r()*PI,0);O.scale.set(.8+r()*.6,.55+r()*.75,.8+r()*.6);if(wild)O.scale.multiplyScalar(1.5+r());O.updateMatrix();im.setMatrixAt(i,O.matrix);const q=r();im.setColorAt(i,wild?tint.setRGB(1.7+q*.6,1.4+q*.4,.95+q*.3):tint.setRGB(1.05+q*.5,1.15+q*.35,.85+q*.25));i++}im.count=i;im.receiveShadow=true;im.computeBoundingSphere();sc.add(im);tris+=i*4}
+  if(Q.grass){const g1=new THREE.PlaneGeometry(.55,.26);g1.translate(0,.12,0);const g2=g1.clone().rotateY(PI/2),gg=mergeGeometries([g1,g2]),n=gg.attributes.normal;for(let i=0;i<n.count;i++)n.setXYZ(i,0,1,0);gg.setAttribute('color',new THREE.BufferAttribute(new Float32Array(n.count*3).fill(1),3));const gm=windy(new THREE.MeshStandardMaterial({map:tex('grass',true),alphaTest:.35,side:THREE.DoubleSide,roughness:1,vertexColors:true,envMapIntensity:.7}));if(Q.a2c)gm.alphaToCoverage=true;const im=new THREE.InstancedMesh(gg,gm,Q.grass);let i=0,t=0;while(i<Q.grass&&t++<Q.grass*5){const wild=r()<.22,x=wild?(r()-.5)*230:(r()-.5)*92-1,z=wild?r()*160-66:r()*84-40;if(!free(x,z,.25)||wild&&(lawnAt(x,z)>.4||z>78||z>-60&&z<-46))continue;O.position.set(x,H(x,z)-.02,z);O.rotation.set(0,r()*PI,0);O.scale.set(.8+r()*.6,.55+r()*.75,.8+r()*.6);if(wild)O.scale.multiplyScalar(1+r()*.6);O.updateMatrix();im.setMatrixAt(i,O.matrix);const q=r();im.setColorAt(i,wild?tint.setRGB(2.3+q*.7,2+q*.5,1.35+q*.4):tint.setRGB(1.05+q*.5,1.15+q*.35,.85+q*.25));i++}im.count=i;im.receiveShadow=true;im.computeBoundingSphere();sc.add(im);tris+=i*4}
   return{tris}}
 // ---------- automóveis: carroçaria por perfil lateral, vidros, rodas ----------
 export function cars(sc){const prof=[[-2.2,.32],[-2.24,.62],[-2.1,.86],[-1.35,.96],[-.72,1.36],[.72,1.4],[1.5,1.02],[2.12,.94],[2.2,.6],[2.16,.3]],shape=new THREE.Shape();shape.moveTo(-2.1,.24);shape.splineThru(prof.map(p=>new THREE.Vector2(...p)));shape.lineTo(2.05,.24);for(const x of[1.35,-1.35]){shape.lineTo(x+.38,.24);shape.absarc(x,.33,.385,-.24,PI+.24,false);shape.lineTo(x-.38,.24)}shape.closePath();
