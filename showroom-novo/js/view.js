@@ -21,7 +21,7 @@ export async function scene(stage,onStep=()=>{}){
   function place(){const u=hover||units.find(u=>u.id===api.S?.sel);if(!u||api.S.balcony||api.inside){line.material.opacity=0;return}const g=u.b.G,dy=cur[u.i*4];line.position.copy(g.localToWorld(V(u.x,u.fl*FH+FH/2-.15+dy,u.zc+u.bd/2)));line.rotation.y=u.b.r;line.scale.set(u.w+.06,FH+.02,u.d+u.bd+.06);line.material.opacity=hover?.55:.95}
   const front=(b,x,y,z)=>b.G.localToWorld(V(x,y,z)),wide=()=>cam.aspect<.8?1.7:cam.aspect<1.25?1.3:1;
   const views={
-    home:()=>{const k=wide();return{to:V(-82*k,25*k,92*k),at:V(1,2,19),fov:32}},
+    home:()=>{const k=wide(),alto=k>1.6;return{to:V(-82*k,(alto?30:25)*k,92*k),at:V(alto?-2:1,alto?13:2,19),fov:alto?29:32}},
     block:b=>{const k=wide();return{to:front(b,-22*k,15,46*k),at:front(b,0,6,2),fov:36}},
     floor:(b,f)=>{const k=wide();return{to:front(b,-15*k,f*(FH+1.1)+9.5,33*k),at:front(b,0,f*(FH+1.1)+2.2,1),fov:42}},
     unit:u=>{const k=wide();return{to:front(u.b,u.x-9*k,u.fl*FH+6.5,u.front+24*k),at:front(u.b,u.x,u.fl*FH+1.4,u.front),fov:36}},

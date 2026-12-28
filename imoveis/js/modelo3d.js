@@ -2,6 +2,7 @@
 import * as THREE from '../vendor/three.js';
 import * as P from './planta.js';
 import { calmo } from './comum.js';
+import { mobilar, livrePara } from './mobilar.js';
 
 const V3 = THREE.Vector3, PELE = '#f4f1ea', CAIXILHO = '#2b2e2c';
 const suave = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -98,6 +99,15 @@ export async function criar(el, d, { planta, textos, aoFalhar } = {}) {
       for (const q of [-1, 1]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(L, .5), M.contacto); o.rotation.set(-Math.PI / 2, 0, 0); const g = new THREE.Group(); g.add(o); g.rotation.y = rot + (q > 0 ? 0 : Math.PI); g.position.set(w.a[0] + ux * L / 2 - uz * q * (e / 2 + .25), y0 + .008, w.a[1] + uz * L / 2 + ux * q * (e / 2 + .25)); casa.add(g); }
     }
   }
+  // Mobília ilustrativa, só quando há planta. Descarrega na primeira vez que é pedida.
+  const moveis = real && !glb ? mobilar(plano, ps) : [], mob = { grupo: null, liga: false };
+  async function mobilia(v) {
+    mob.liga = v;
+    if (v && !mob.grupo) { const g = await (mob.carga ??= import('./mobilia.js').then(m => m.montar(moveis, aniso)).catch(e => { mob.carga = null; throw e; })); if (!vivo) return; if (!mob.grupo) cena.add(mob.grupo = g); }
+    if (mob.grupo) mob.grupo.visible = mob.liga;
+    if (mob.liga && dentroDe(modo) && !passa(cam.position.x, cam.position.z)) { const q = plano.divisoes.find(q => P.dentro([cam.position.x, cam.position.z], q.poligono)); ir(poseDivisao(q?.id), modo, 0); }
+    sujo = true;
+  }
   const chao = new THREE.Mesh(new THREE.CircleGeometry(raio * 14, 64), M.chao); chao.rotation.x = -Math.PI / 2; chao.position.set(cx, -.14, cz); chao.receiveShadow = true; cena.add(chao); if (glb) chao.position.y = -.01;
   Object.assign(luz.shadow.camera, { left: -raio * 1.7, right: raio * 1.7, top: raio * 1.7, bottom: -raio * 1.7, near: 1, far: raio * 8 + 60 });
 
@@ -123,13 +133,15 @@ export async function criar(el, d, { planta, textos, aoFalhar } = {}) {
   const retrato = () => cam.aspect < 1 ? 1 / Math.max(.5, cam.aspect) ** .75 : 1;
   const frente = d.front != null && rumo != null ? d.front : rumo == null ? 180 : (rumo + 180) % 360;
   const orbita = (az, elv, r, y = alt * .35) => ({ pos: noMundo(az, elv, r * retrato()).add(new V3(0, y, 0)), alvo: new V3(cx, y, cz) });
+  const solidos = () => mob.liga ? moveis.filter(m => !m.mole) : [];
   function poseDivisao(id) {
     const q = plano.divisoes.find(x => x.id === id) || casaDiv.reduce((a, b) => P.area(a.poligono) > P.area(b.poligono) ? a : b), js = P.janelas({ ...plano, rumo: 0 }, ps).filter(j => j.div === q.id), c = P.centro(q.poligono), aberta = P.ABERTO.has(q.tipo);
     let alvo = js.length ? js.sort((a, b) => b.largura - a.largura)[0] : { x: c[0], y: c[1] }, m = c, md = -1; const [a0, b0, a1, b1] = P.caixa([q.poligono]);
     if (aberta) { const g = ps.filter(w => w.tipo === 'guarda' && w.divs.includes(q.id)).flatMap(w => [w.a, w.b]), H = [cx, cz], longe = (g.length ? g : q.poligono).reduce((u, v) => Math.hypot(u[0] - H[0], u[1] - H[1]) > Math.hypot(v[0] - H[0], v[1] - H[1]) ? u : v); m = [longe[0] + (c[0] - longe[0]) * .12, longe[1] + (c[1] - longe[1]) * .3]; alvo = { x: c[0] * 1.5 - longe[0] * .5, y: c[1] + (H[1] - c[1]) * .35 }; }
-    else for (let i = 0; i <= 14; i++) for (let j = 0; j <= 14; j++) { const p = [a0 + (a1 - a0) * i / 14, b0 + (b1 - b0) * j / 14]; if (!P.dentro(p, q.poligono) || Math.min(...q.poligono.map((a, k) => P.distSeg(p, a, q.poligono[(k + 1) % q.poligono.length]).d)) < .42) continue; const dd = Math.hypot(p[0] - alvo.x, p[1] - alvo.y); if (dd > md) { md = dd; m = p; } }
+    else for (let i = 0; i <= 14; i++) for (let j = 0; j <= 14; j++) { const p = [a0 + (a1 - a0) * i / 14, b0 + (b1 - b0) * j / 14]; if (!P.dentro(p, q.poligono) || Math.min(...q.poligono.map((a, k) => P.distSeg(p, a, q.poligono[(k + 1) % q.poligono.length]).d)) < .42 || solidos().some(m => !livrePara(p, [], [m], .3))) continue; const dd = Math.hypot(p[0] - alvo.x, p[1] - alvo.y); if (dd > md) { md = dd; m = p; } }
     if (!js.length && !aberta) alvo = { x: c[0] * 2 - m[0], y: c[1] * 2 - m[1] };
-    return { pos: new V3(m[0], 1.6, m[1]), alvo: new V3(alvo.x, 1.35, alvo.y), div: q.id };
+    const olha = mob.liga && !aberta ? .45 : 0; // com mobília, olha mais para o meio da divisão
+    return { pos: new V3(m[0], 1.6, m[1]), alvo: new V3(alvo.x + (c[0] - alvo.x) * olha, 1.35 - olha * .6, alvo.y + (c[1] - alvo.y) * olha), div: q.id };
   }
   let olhar = { y: 0, p: 0 };
   const aplicarOlhar = () => { cam.rotation.set(olhar.p, olhar.y, 0, 'YXZ'); sujo = true; };
@@ -152,14 +164,14 @@ export async function criar(el, d, { planta, textos, aoFalhar } = {}) {
   }
 
   // Percorrer: arrastar para olhar, tocar no chão para avançar, teclas para andar. As paredes travam, as portas não.
-  const passa = (x, z) => ps.every(w => { const q = P.distSeg([x, z], w.a, w.b); return q.d > w.espessura / 2 + .2 || w.vaos.some(v => v.peitoril < .1 && Math.abs(q.t * w.comprimento - v.centro) < v.largura / 2 - .12) || w.tipo === 'interior' && false; }) && plano.divisoes.some(q => q.tipo !== 'piscina' && P.dentro([x, z], q.poligono));
+  const passa = (x, z) => livrePara([x, z], ps, solidos()) && plano.divisoes.some(q => q.tipo !== 'piscina' && P.dentro([x, z], q.poligono));
   function mover(dx, dz) { const p = cam.position; let ok = false; if (passa(p.x + dx, p.z)) { p.x += dx; ok = true; } if (passa(p.x, p.z + dz)) { p.z += dz; ok = true; } sujo = true; return ok; }
   let toque = null, destino = null; const teclas = new Set(), tela = R.domElement, ray = new THREE.Raycaster();
   const ev = [];
   const on = (a, t, f, o) => { a.addEventListener(t, f, o); ev.push(() => a.removeEventListener(t, f, o)); };
   on(tela, 'pointerdown', e => { filme = null; if (anim && dentroDe(modo)) anim = null; if (modo === 'cinema') modo = 'exterior'; if (!dentroDe(modo)) return; toque = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; tela.setPointerCapture(e.pointerId); });
   on(tela, 'pointermove', e => { if (!toque) return; const k = cam.fov / tela.clientHeight * Math.PI / 180; olhar.y += (e.clientX - toque.x) * k; olhar.p = Math.max(-1.1, Math.min(1.1, olhar.p + (e.clientY - toque.y) * k)); toque.x = e.clientX; toque.y = e.clientY; aplicarOlhar(); });
-  on(tela, 'pointerup', e => { if (toque && Math.hypot(e.clientX - toque.x0, e.clientY - toque.y0) < 6) { const b = tela.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const i = ray.intersectObject(casa, true).filter(i => i.object.material !== invis && i.object.material !== M.vidro && i.object.material !== M.contacto)[0]; if (i && pav.includes(i.object)) { destino = i.point; modo = 'andar'; sujo = true; } } toque = null; });
+  on(tela, 'pointerup', e => { if (toque && Math.hypot(e.clientX - toque.x0, e.clientY - toque.y0) < 6) { const b = tela.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const i = ray.intersectObjects(mob.liga && mob.grupo ? [casa, mob.grupo] : [casa], true).filter(i => i.object.material !== invis && i.object.material !== M.vidro && i.object.material !== M.contacto)[0]; if (i && pav.includes(i.object)) { destino = i.point; modo = 'andar'; sujo = true; } } toque = null; });
   on(tela, 'pointercancel', () => toque = null);
   on(tela, 'keydown', e => { const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) && dentroDe(modo)) { teclas.add(k); filme = null; destino = null; sujo = true; e.preventDefault(); } });
   on(tela, 'keyup', e => teclas.delete(e.key.toLowerCase())); on(tela, 'blur', () => teclas.clear());
@@ -177,7 +189,7 @@ export async function criar(el, d, { planta, textos, aoFalhar } = {}) {
     if (!sujo) return; sujo = false; R.render(cena, cam);
     if (cont && lento) { if (++lentos > 25 && razao > 1) { razao = Math.max(1, razao - .35); R.setPixelRatio(razao); lentos = 0; sujo = true; } } else if (lentos) lentos--; // baixa a resolução quando o aparelho não acompanha
   }
-  function destruir() { if (!vivo) return; vivo = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ev.forEach(f => f()); orb.dispose(); cena.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.dispose(); } }); cena.environment?.dispose(); R.dispose(); R.domElement.remove(); }
+  function destruir() { if (!vivo) return; vivo = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ev.forEach(f => f()); orb.dispose(); cena.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); } }); cena.environment?.dispose(); R.dispose(); R.domElement.remove(); }
   el.append(R.domElement); R.setSize(el.clientWidth || 300, el.clientHeight || 300, false); cam.aspect = (el.clientWidth || 300) / (el.clientHeight || 300); sol(); vista('exterior', 0); R.render(cena, cam); raf = requestAnimationFrame(ciclo);
-  return { vistas, vista, sol, destruir, guia: v => { guia.userData.ligado = v; sol(); }, irPara: id => { filme = null; ir(poseDivisao(id), 'andar'); }, get modo() { return modo; }, nivel: glb ? (d.modelo.origem === 'reconstrucao' ? 'real' : 'arquitetura') : real ? 'planta' : 'ilustrativo' };
+  return { vistas, vista, sol, destruir, mobilia: moveis.length ? mobilia : null, guia: v => { guia.userData.ligado = v; sol(); }, irPara: id => { filme = null; ir(poseDivisao(id), 'andar'); }, get modo() { return modo; }, nivel: glb ? (d.modelo.origem === 'reconstrucao' ? 'real' : 'arquitetura') : real ? 'planta' : 'ilustrativo' };
 }

@@ -27,6 +27,8 @@ Os rascunhos ficam no IndexedDB do browser do agente. Não são publicados nem p
 ## Código
 
 - `js/pagina.js`: página do comprador. `js/estudio.js`: os cinco passos.
+- `js/mobilar.js` decide onde fica cada móvel a partir da planta (sem DOM, com testes) e `js/mobilia.js` constrói as peças. São uma sugestão ilustrativa e a página di-lo. Modelos e texturas em `modelos/` são da Poly Haven (CC0): ceramic_vase_01, modern_arm_chair_01, modern_ceiling_lamp_01, modern_coffee_table_01, potted_plant_01, 02 e 04, wooden_bowl_01, outdoor_table_chair_set_01, rough_linen, oak_veneer_01, marble_01. Vieram de cópias no GitHub, simplificados e comprimidos.
+- O separador "Sala realista" aparece com `"sala": true` no `imovel.json` e abre a pasta `../sala/`.
 - `js/planta.js` e `js/solar.js`: geometria e posição do sol, sem DOM. `js/modelo3d.js`: a cena 3D, substituível (`vista`, `sol`, `destruir`).
 - `js/fotos.js`, `js/importar.js`, `js/planta-detetar.js`: análise feita no próprio browser, sem IA.
 - `vendor/`: three.js 0.188, Leaflet, PDF.js e fflate alojados aqui, para a página não depender de servidores de terceiros.

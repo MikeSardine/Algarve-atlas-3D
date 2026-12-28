@@ -24,7 +24,7 @@ function modos() {
   if (D.fotos.some(f => !f.pano)) m.push(['fotos', T.tFotos]);
   if (D.fotos.some(f => f.pano)) m.push(['pano', T.tPano]);
   if (url(D.video)) m.push(['video', T.tVideo]);
-  m.push(['m3', T.t3d]);
+  m.push(['m3', T.t3d]); if (D.sala === true) m.push(['sala', T.tSala]);
   if (plano) m.push(['>planta', T.tPlanta]);
   m.push(['>sol', T.tSol]); if (D.place) m.push(['>local', T.tLocal]);
   return m;
@@ -69,6 +69,11 @@ function criarPalco() {
   }
 
   let modelo = null;
+  // Sala de demonstração: página própria, com o seu motor e a sua luz calculada. Só descarrega depois de pedida.
+  function sala() {
+    const s = new URL('../../sala/', import.meta.url).href;
+    el.append(h('img', { src: s + 'fotos/capa.jpg', alt: '' }), h('div', { class: 'veu' }), h('div', { class: 'pe' }, h('div', {}, h('h3', {}, T.salaTit), h('p', {}, T.salaTexto)), h('button', { class: 'bt claro', onclick: () => { leg.textContent = T.salaTexto; el.replaceChildren(h('iframe', { src: s + 'index.html', title: T.salaTit, allow: 'fullscreen' })); } }, T.salaAbrir))); leg.textContent = '';
+  }
   async function m3(op = {}) {
     const n = ++vez; el.classList.add('m3'); espera();
     try {
@@ -79,12 +84,14 @@ function criarPalco() {
       const marca = k => { bts.forEach((b, i) => b.setAttribute('aria-pressed', String(v.vistas[i] === k))); const d = ['interior', 'andar'].includes(k); el.classList.toggle('dentro', d); el.classList.toggle('olhar', d || k === 'varanda'); dica.textContent = d || k === 'varanda' ? T.andarDica : k === 'cinema' ? '' : T.orbDica; };
       const luz = () => { const p = agora(D); v.sol(D.front == null && plano?.rumo == null ? { az: p.az, el: p.el } : p, percurso(D)); hora.value = estado.hora; const H = Math.round(estado.hora * 4) / 4; oh.textContent = `${String(Math.floor(H)).padStart(2, '0')}:${String(H % 1 * 60).padStart(2, '0')}`; om.textContent = T.meses[estado.mes]; el.classList.toggle('noite', p.el < 4); };
       estado.addEventListener('muda', luz); v.guia(true); luz(); limpar = () => { estado.removeEventListener('muda', luz); v.destruir(); modelo = null; };
-      el.append(h('div', { class: 'veu' }), h('div', { class: 'pe' }, dica, h('div', { class: 'vistas' }, bts), tempo), ecra() || ''); leg.textContent = T.niveis[v.nivel];
+      const mb = v.mobilia && [true, false].map(k => h('button', { onclick: () => mobilar(k) }, k ? T.mobilada : T.semMobilia)), diz = k => { mb?.forEach((b, i) => b.setAttribute('aria-pressed', String(!i === k))); leg.textContent = T.niveis[v.nivel] + (mb ? ' ' + (k ? T.mobNota : T.semMobNota) : ''); };
+      const mobilar = async k => { diz(k); mb[0].setAttribute('aria-busy', String(k)); try { await v.mobilia(k); } catch (e) { console.warn('Mobília indisponível:', e); if (n === vez) { diz(false); v.mobilia(false); leg.textContent = T.mobFalha; } } mb[0].removeAttribute('aria-busy'); };
+      el.append(h('div', { class: 'veu' }), mb ? h('div', { class: 'mob', role: 'group', 'aria-label': T.mobLabel }, mb) : '', h('div', { class: 'pe' }, dica, h('div', { class: 'vistas' }, bts), tempo), ecra() || ''); diz(false); if (mb) mobilar(true);
       if (op.div) { v.irPara(op.div); marca('andar'); } else if (op.vista && v.vistas.includes(op.vista)) { v.vista(op.vista, 0); marca(op.vista); } else marca('exterior');
     } catch (e) { console.warn('Modelo 3D indisponível:', e); if (n === vez) semGrafico(); }
   }
   const abas = h('div', { class: 'abas', role: 'tablist', 'aria-label': T.expH }, modos().map(([k, t]) => k[0] === '>' ? h('button', { onclick: () => ir(k.slice(1)) }, t) : h('button', { role: 'tab', 'data-m': k, onclick: () => abrir(k) }, t)));
-  function abrir(k, op) { vez++; limpa(); atual = k; abas.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === k))); if (k === 'fotos') return fotos(op); if (k === 'pano') return pano(op); if (k === 'm3') return m3(op); el.append(h('video', { src: url(D.video), controls: true, playsInline: true, preload: 'metadata', poster: capa(D)?.src })); leg.textContent = ''; }
+  function abrir(k, op) { vez++; limpa(); atual = k; abas.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === k))); if (k === 'fotos') return fotos(op); if (k === 'pano') return pano(op); if (k === 'm3') return m3(op); if (k === 'sala') return sala(); el.append(h('video', { src: url(D.video), controls: true, playsInline: true, preload: 'metadata', poster: capa(D)?.src })); leg.textContent = ''; }
   if (D.fotos.some(f => !f.pano)) abrir('fotos'); else { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); if (!atual) abrir('m3'); } }, { rootMargin: '300px' }); io.observe(el); }
   return { sec: h('section', { class: 'explorar', id: 'explorar' }, h('div', { class: 'cab' }, h('h2', {}, T.expH), abas), el, leg), abrir, destruir() { vez++; limpa(); } };
 }

@@ -1,5 +1,6 @@
 {
  "exemplo": true,
+ "sala": true,
  "id": "exemplo",
  "slug": "exemplo",
  "title": {
