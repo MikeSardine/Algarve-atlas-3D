@@ -1,0 +1,406 @@
+{
+ "exemplo": true,
+ "id": "exemplo",
+ "slug": "exemplo",
+ "title": {
+  "pt": "Casa sobre a água",
+  "en": "House above the water"
+ },
+ "desc": {
+  "pt": "A sala abre toda a largura para o terraço e a água fica à frente, sem nada a separar o sofá da paisagem.\n\nA cozinha partilha o mesmo espaço, com bancada escura e móveis brancos até ao teto. Os dois quartos ficam do outro lado do corredor, afastados da zona de estar, e o maior tem saída direta para o terraço.",
+  "en": "The living room opens across its full width to the terrace, with the water right in front and nothing between the sofa and the landscape.\n\nThe kitchen shares the same space, with a dark worktop and white units up to the ceiling. The two bedrooms sit across the hallway, away from the living area, and the larger one opens straight onto the terrace."
+ },
+ "destaques": {
+  "pt": [
+   "Terraço a toda a largura da casa",
+   "Sala e cozinha num só espaço",
+   "Tudo no mesmo piso, sem degraus"
+  ],
+  "en": [
+   "Terrace along the full width of the house",
+   "Living room and kitchen in one space",
+   "Everything on one level, without steps"
+  ]
+ },
+ "place": "Serra",
+ "district": "Santarém",
+ "lat": 39.6,
+ "lng": -8.29,
+ "kind": "house",
+ "beds": "T2",
+ "floors": 1,
+ "front": 225,
+ "price": 345000,
+ "areaUtil": 79,
+ "areaBruta": 96,
+ "areaExt": 30,
+ "baths": 1,
+ "terraces": 1,
+ "garage": 1,
+ "ac": true,
+ "year": 2021,
+ "state": "novo",
+ "energy": "A",
+ "divisoes": [
+  {
+   "id": "sala",
+   "tipo": "sala"
+  },
+  {
+   "id": "cozinha",
+   "tipo": "cozinha"
+  },
+  {
+   "id": "quarto1",
+   "tipo": "quarto"
+  },
+  {
+   "id": "quarto2",
+   "tipo": "quarto"
+  },
+  {
+   "id": "wc",
+   "tipo": "wc"
+  },
+  {
+   "id": "hall",
+   "tipo": "hall"
+  },
+  {
+   "id": "corredor",
+   "tipo": "corredor"
+  },
+  {
+   "id": "terraco",
+   "tipo": "terraco"
+  }
+ ],
+ "fotos": [
+  {
+   "id": "sala2",
+   "src": "./fotos/sala2.webp",
+   "mini": "./fotos/sala2-mini.webp",
+   "w": 2000,
+   "h": 1335,
+   "div": "sala"
+  },
+  {
+   "id": "sala1",
+   "src": "./fotos/sala1.webp",
+   "mini": "./fotos/sala1-mini.webp",
+   "w": 2000,
+   "h": 1335,
+   "div": "sala"
+  },
+  {
+   "id": "cozinha1",
+   "src": "./fotos/cozinha1.webp",
+   "mini": "./fotos/cozinha1-mini.webp",
+   "w": 2000,
+   "h": 1335,
+   "div": "cozinha"
+  },
+  {
+   "id": "cozinha2",
+   "src": "./fotos/cozinha2.webp",
+   "mini": "./fotos/cozinha2-mini.webp",
+   "w": 2000,
+   "h": 1335,
+   "div": "cozinha"
+  },
+  {
+   "id": "quarto1",
+   "src": "./fotos/quarto1.webp",
+   "mini": "./fotos/quarto1-mini.webp",
+   "w": 2000,
+   "h": 1335,
+   "div": "quarto1"
+  },
+  {
+   "id": "quarto3",
+   "src": "./fotos/quarto3.webp",
+   "mini": "./fotos/quarto3-mini.webp",
+   "w": 2000,
+   "h": 1335,
+   "div": "quarto2"
+  },
+  {
+   "id": "wc",
+   "src": "./fotos/wc.webp",
+   "mini": "./fotos/wc-mini.webp",
+   "w": 2000,
+   "h": 1335,
+   "div": "wc"
+  },
+  {
+   "id": "pano",
+   "src": "./fotos/pano.webp",
+   "mini": "./fotos/pano-mini.webp",
+   "w": 3840,
+   "h": 1920,
+   "div": "hall",
+   "pano": true,
+   "nota": {
+    "pt": "Imagem 360º de exemplo, captada noutro espaço.",
+    "en": "Sample 360º image, taken in a different place."
+   }
+  }
+ ],
+ "capa": "sala2",
+ "planta": {
+  "rumo": 45,
+  "pd": 2.7,
+  "divisoes": [
+   {
+    "id": "sala",
+    "poligono": [
+     [0, 3.2],
+     [4.2, 3.2],
+     [4.2, 3.6],
+     [6.4, 3.6],
+     [6.4, 7.6],
+     [0, 7.6]
+    ],
+    "pavimento": "ceramica",
+    "corPavimento": "#a9a39a"
+   },
+   {
+    "id": "cozinha",
+    "poligono": [
+     [0, 0],
+     [4.2, 0],
+     [4.2, 3.2],
+     [0, 3.2]
+    ],
+    "pavimento": "ceramica",
+    "corPavimento": "#a9a39a"
+   },
+   {
+    "id": "hall",
+    "poligono": [
+     [4.2, 0],
+     [6.4, 0],
+     [6.4, 3.6],
+     [4.2, 3.6]
+    ],
+    "pavimento": "ceramica",
+    "corPavimento": "#a9a39a"
+   },
+   {
+    "id": "corredor",
+    "poligono": [
+     [6.4, 2.6],
+     [8.8, 2.6],
+     [8.8, 3.6],
+     [6.4, 3.6]
+    ],
+    "pavimento": "ceramica",
+    "corPavimento": "#a9a39a"
+   },
+   {
+    "id": "wc",
+    "poligono": [
+     [6.4, 0],
+     [8.8, 0],
+     [8.8, 2.6],
+     [6.4, 2.6]
+    ],
+    "pavimento": "madeira",
+    "corPavimento": "#a87f58"
+   },
+   {
+    "id": "quarto2",
+    "poligono": [
+     [8.8, 0],
+     [12.6, 0],
+     [12.6, 3.6],
+     [8.8, 3.6]
+    ],
+    "pavimento": "madeira",
+    "corPavimento": "#a98a68"
+   },
+   {
+    "id": "quarto1",
+    "poligono": [
+     [6.4, 3.6],
+     [10.8, 3.6],
+     [10.8, 7.6],
+     [6.4, 7.6]
+    ],
+    "pavimento": "ceramica",
+    "corPavimento": "#b5afa6"
+   },
+   {
+    "id": "terraco",
+    "poligono": [
+     [0, 7.6],
+     [10.8, 7.6],
+     [10.8, 10.4],
+     [0, 10.4]
+    ],
+    "pavimento": "pedra",
+    "corPavimento": "#c4bdb1"
+   }
+  ],
+  "vaos": [
+   {
+    "id": "entrada",
+    "tipo": "porta",
+    "x": 5.3,
+    "y": 0,
+    "largura": 0.95
+   },
+   {
+    "id": "sala-t",
+    "tipo": "envidracado",
+    "x": 3.2,
+    "y": 7.6,
+    "largura": 4.4
+   },
+   {
+    "id": "sala-l",
+    "tipo": "envidracado",
+    "x": 0,
+    "y": 6.3,
+    "largura": 0.8
+   },
+   {
+    "id": "coz-s",
+    "tipo": "passagem",
+    "x": 2.1,
+    "y": 3.2,
+    "largura": 3.6
+   },
+   {
+    "id": "hall-s",
+    "tipo": "passagem",
+    "x": 5.3,
+    "y": 3.6,
+    "largura": 1.3
+   },
+   {
+    "id": "coz-j",
+    "tipo": "janela",
+    "x": 0,
+    "y": 1.5,
+    "largura": 0.9
+   },
+   {
+    "id": "hall-c",
+    "tipo": "passagem",
+    "x": 6.4,
+    "y": 3.1,
+    "largura": 0.85
+   },
+   {
+    "id": "wc-p",
+    "tipo": "porta",
+    "x": 7.4,
+    "y": 2.6,
+    "largura": 0.75
+   },
+   {
+    "id": "wc-j",
+    "tipo": "janela",
+    "x": 7.9,
+    "y": 0,
+    "largura": 0.6,
+    "altura": 0.6,
+    "peitoril": 1.5
+   },
+   {
+    "id": "q2-p",
+    "tipo": "porta",
+    "x": 8.8,
+    "y": 3.1,
+    "largura": 0.8
+   },
+   {
+    "id": "q2-j",
+    "tipo": "janela",
+    "x": 10.7,
+    "y": 0,
+    "largura": 1.6
+   },
+   {
+    "id": "q1-p",
+    "tipo": "porta",
+    "x": 7.6,
+    "y": 3.6,
+    "largura": 0.8
+   },
+   {
+    "id": "q1-t",
+    "tipo": "envidracado",
+    "x": 8.7,
+    "y": 7.6,
+    "largura": 2.4
+   }
+  ]
+ },
+ "marca": {
+  "nome": "Imobiliária Exemplo",
+  "ami": "00000"
+ },
+ "consultor": {
+  "nome": "Consultor de exemplo",
+  "tel": "",
+  "email": ""
+ },
+ "linguas": [
+  "pt",
+  "en"
+ ],
+ "perto": [
+  {
+   "nome": {
+    "pt": "Centro de Tomar",
+    "en": "Tomar town centre"
+   },
+   "lat": 39.6036,
+   "lng": -8.4153
+  }
+ ],
+ "creditos": [
+  [
+   "Sala",
+   "Shixart1985, CC BY 2.0",
+   "https://commons.wikimedia.org/wiki/File:Cozy_living_room_with_a_view_of_the_lake_and_trees_in_the_background_at_midday.jpg"
+  ],
+  [
+   "Sala",
+   "Shixart1985, CC BY 2.0",
+   "https://commons.wikimedia.org/wiki/File:Modern_living_room_with_large_windows_showing_view_of_trees_and_lake_in_daylight.jpg"
+  ],
+  [
+   "Cozinha",
+   "Shixart1985, CC BY 2.0",
+   "https://commons.wikimedia.org/wiki/File:Modern_kitchen_and_dining_area_in_a_bright_apartment_on_a_sunny_day_with_simple_decor_and_furniture.jpg"
+  ],
+  [
+   "Cozinha",
+   "Shixart1985, CC BY 2.0",
+   "https://commons.wikimedia.org/wiki/File:Modern_kitchen_and_dining_area_in_a_simple_home_setting_showing_light_colors_and_minimal_decor.jpg"
+  ],
+  [
+   "Quarto 1",
+   "Shixart1985, CC BY 2.0",
+   "https://commons.wikimedia.org/wiki/File:Cozy_bedroom_with_two_beds_window_and_wall_art_in_a_simple_setting.jpg"
+  ],
+  [
+   "Quarto 2",
+   "Nenad Stojkovic, CC BY 2.0",
+   "https://commons.wikimedia.org/wiki/File:Bedroom_hotel_interior_with_open_door_window._(51536308276).jpg"
+  ],
+  [
+   "Casa de banho",
+   "Shixart1985, CC BY 2.0",
+   "https://commons.wikimedia.org/wiki/File:Modern_bathroom_with_wooden_and_glass_parts.jpg"
+  ],
+  [
+   "360º",
+   "Greg Zaal, CC0",
+   "https://commons.wikimedia.org/wiki/File:Small_empty_house_%E2%80%93_Panorama_(Greg_Zaal_via_Poly_Haven).jpg"
+  ]
+ ]
+}
