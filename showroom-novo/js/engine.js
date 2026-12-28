@@ -8,7 +8,7 @@ import {smooth} from './landscape.js';
 export const TIERS={
   ultra:{dpr:2,shadow:4096,post:true,ao:'High',trees:900,grass:52000,far:true},
   high:{dpr:1.6,shadow:4096,post:true,ao:'Medium',half:true,trees:720,grass:26000},
-  balanced:{dpr:1.5,shadow:2048,post:false,a2c:true,trees:420,grass:9000},
+  balanced:{dpr:2,shadow:2048,post:false,a2c:true,trees:420,grass:9000},
   performance:{dpr:1,shadow:1024,post:false,a2c:true,trees:200,grass:0,low:true}};
 export function detect(gl){const q=new URLSearchParams(location.search).get('q')||localStorage.getItem('showroom-q');if(TIERS[q])return q;const mob=matchMedia('(pointer:coarse)').matches,x=gl.getExtension('WEBGL_debug_renderer_info'),n=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):'',mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||4;
   if(/swiftshader|llvmpipe|software/i.test(n))return'performance';if(mob)return mem<=3||cpu<=4&&!/apple/i.test(n)?'performance':'balanced';if(/intel|uhd|iris/i.test(n)||cpu<=4)return'balanced';return/rtx|radeon (rx|pro)|apple m\d/i.test(n)?'ultra':'high'}
