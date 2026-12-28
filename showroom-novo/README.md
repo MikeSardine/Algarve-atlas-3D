@@ -4,9 +4,9 @@ Site estático, sem compilação: basta servir a pasta (GitHub Pages ou `python3
 
 - `index.html`: o que o comprador vê. `studio.html`: conteúdo real de cada casa (fotografias para 3D, 360º, planta, visita fotográfica).
 - `js/project.js`: os dados do empreendimento. É o ficheiro que muda por cliente: casas, preços, estados, plantas, `models` (GLB por bloco) e `media` (conteúdo real por casa).
-- Testes: `node tests/dados.mjs` e `node tests/browser.mjs 1` a `4` (precisa do Playwright).
+- Testes: `node tests/dados.mjs` e `node tests/browser.mjs 1` a `5` (precisa do Playwright).
 - Qualidade: `?q=ultra`, `high`, `balanced` ou `performance`. Sem o parâmetro, escolhe sozinho.
-- Medir num aparelho: abrir com `?medir`. Mostra o tempo até à primeira imagem e os fotogramas por segundo.
+- Medir num aparelho: abrir com `?medir` (exterior) ou `?medir=casa` (interior). Mostra o tempo até à primeira imagem e os fotogramas por segundo.
 
 ## Sala de demonstração
 
