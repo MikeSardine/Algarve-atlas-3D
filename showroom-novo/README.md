@@ -8,6 +8,10 @@ Site estático, sem compilação: basta servir a pasta (GitHub Pages ou `python3
 - Qualidade: `?q=ultra`, `high`, `balanced` ou `performance`. Sem o parâmetro, escolhe sozinho.
 - Medir num aparelho: abrir com `?medir`. Mostra o tempo até à primeira imagem e os fotogramas por segundo.
 
+## Sala de demonstração
+
+É uma página à parte, com motor próprio, e abre por cima do showroom. Está em `/sala/`, na raiz do site, e liga-se com `sala:'../sala/'` em `js/project.js`. A sala é fictícia e a página di-lo. Com `sala` vazio, o botão não aparece.
+
 ## Publicar conteúdo real de uma casa
 
 1. No estúdio, escolher a casa, juntar o conteúdo e carregar em "Exportar pacote".
