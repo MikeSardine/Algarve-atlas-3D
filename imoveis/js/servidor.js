@@ -17,6 +17,7 @@ export const sair = () => localStorage.removeItem(K);
 export const imovelPublico = async slug => { const r = await pedir('/rest/v1/rpc/imovel_publico', { corpo: { p_slug: slug }, publico: true }); if (!r) throw new Error('imóvel não encontrado'); return r; };
 export const agencia = async () => { const r = await pedir('/rest/v1/membros?select=agencia_id&limit=1', { metodo: 'GET' }); if (!r?.[0]) throw new Error('Esta conta ainda não está associada a uma imobiliária.'); return r[0].agencia_id; };
 export async function publicar(ficha, ficheiros, progresso) {
+  if (ficheiros.some(([, b]) => b.size > CONFIG.maxFicheiroMB * 1e6)) throw new Error(`há um ficheiro com mais de ${CONFIG.maxFicheiroMB} MB. Use uma versão mais pequena.`);
   const ag = await agencia(), mapa = {}; let i = 0;
   for (const [ref, blob] of ficheiros) { const p = `${ag}/${ficha.id}/${ref.slice(9)}`; await pedir('/storage/v1/object/imoveis/' + p, { corpo: blob, tipo: blob.type || 'application/octet-stream', extra: { 'x-upsert': 'true' } }); mapa[ref] = `${B}/storage/v1/object/public/imoveis/${p}`; progresso?.(++i, ficheiros.length); }
   const troca = o => typeof o === 'string' ? mapa[o] || o : Array.isArray(o) ? o.map(troca) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, troca(v)])) : o;
