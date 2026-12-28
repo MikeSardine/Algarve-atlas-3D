@@ -11,7 +11,9 @@ export const PROJECT={
   // Dados opcionais por fração (energia, estacionamento, arrecadação, vista, conclusão). Só aparece na ficha o que existir aqui.
   extra:{},
   // Modelos profissionais GLB por bloco, em metros, com a origem no centro da base: {A:'assets/models/bloco-a.glb'}
-  models:{}
+  models:{},
+  // Conteúdo real por casa, exportado do estúdio: {'A-3.2':'media/A-3.2/'}
+  media:{}
 };
 export const FH=3.15,DEP=11,BAL=2.4,STATES=['livre','reservado','vendido','indisponivel'];
 const KEY=PROJECT.id+'-edits';
