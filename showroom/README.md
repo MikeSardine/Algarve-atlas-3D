@@ -10,7 +10,7 @@ Site estático, sem compilação: basta servir a pasta (GitHub Pages ou `python3
 
 ## Sala de demonstração
 
-É uma página à parte, com motor próprio, e abre por cima do showroom. Copiar a pasta para `sala-demo/` e escrever `sala:'sala-demo/'` em `js/project.js`. A sala é fictícia e a página di-lo. Com `sala` vazio, o botão não aparece.
+É uma página à parte, com motor próprio, e abre por cima do showroom. Está em `/sala/`, na raiz do site, e liga-se com `sala:'../sala/'` em `js/project.js`. A sala é fictícia e a página di-lo. Com `sala` vazio, o botão não aparece.
 
 ## Publicar conteúdo real de uma casa
 
