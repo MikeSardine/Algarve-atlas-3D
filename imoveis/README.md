@@ -11,7 +11,7 @@ Página do comprador em `index.html`, estúdio do agente em `estudio/`. Sem comp
 
 ## Onde ficam os dados
 
-Os rascunhos ficam no IndexedDB do browser do agente. Não são publicados nem passam para outro aparelho. A publicação só existe quando `js/config.js` tem o endereço e a chave pública de um projeto Supabase. Nunca se colocam chaves privadas nesta pasta.
+Os rascunhos ficam no IndexedDB do browser do agente. Não são publicados nem passam para outro aparelho. A publicação só existe quando `js/config.js` tem o endereço e a chave pública de um projeto Supabase. Nunca se colocam chaves privadas nesta pasta. O agente entra com email e palavra-passe; as contas são criadas no painel do Supabase e associadas a uma imobiliária. `analiseIA` só passa a `true` com a função de IA instalada.
 
 ## Níveis do modelo 3D
 
