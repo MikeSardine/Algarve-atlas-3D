@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sala de demonstração em 3D</title><meta name="description" content="Visite em 3D uma sala contemporânea de 35 m² com varanda, a seis horas do dia. Espaço fictício de demonstração."><meta property="og:title" content="Sala de demonstração em 3D"><meta property="og:description" content="Visite em 3D uma sala contemporânea de 35 m² com varanda, a seis horas do dia. Espaço fictício de demonstração."><meta property="og:image" content="https://mikesardine.github.io/Algarve-atlas-3D/sala/fotos/capa.jpg"><meta property="og:url" content="https://mikesardine.github.io/Algarve-atlas-3D/sala/"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#1d1a16">
+<link rel="preload" as="image" href="fotos/capa.jpg">
+<style>
+@font-face{font-family:Hanken;src:url(libs/hanken.woff2) format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#1d1a16;color:#f6f1e8;font:500 15px/1.4 Hanken,system-ui,sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+#palco{position:fixed;inset:0}
+#palco canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;opacity:0;transition:opacity .9s;outline:0}
+#palco canvas:active{cursor:grabbing}.pronto #palco canvas{opacity:1}
+#capa{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pronto:not(.foto) #capa{visibility:hidden;transition:visibility 0s 1s}
+#palco::after{content:"";position:absolute;inset:0;background:#1d1a16;opacity:0;pointer-events:none;transition:opacity .25s}#palco.corte::after{opacity:1}
+#estado{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(150px + env(safe-area-inset-bottom));background:#1d1a16e6;border-radius:8px;padding:9px 16px;max-width:calc(100% - 32px);text-align:center;font-variant-numeric:tabular-nums}
+header{position:fixed;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));background:#1d1a16e6;border-radius:10px;padding:8px 14px 9px;pointer-events:none}
+h1{font-size:19px;font-weight:650;margin:0;letter-spacing:-.01em}header p{margin:2px 0 0;font-size:14px;max-width:44ch}
+nav{position:fixed;left:0;right:0;bottom:0;padding:0 calc(14px + env(safe-area-inset-right)) calc(14px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:end;opacity:0;pointer-events:none;transition:opacity .5s}.pronto:not(.foto) nav{opacity:1;pointer-events:auto}
+.g{display:flex;background:#1d1a16e6;border-radius:10px;padding:4px;gap:2px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+button,select{font:inherit;color:inherit;background:none;border:0;border-radius:7px;min-height:44px;padding:0 13px;cursor:pointer;white-space:nowrap}select{background:#1d1a16;appearance:none;padding-right:13px}
+button:hover,select:hover{background:#ffffff1c}button[aria-pressed=true]{background:#f6f1e8;color:#1d1a16}:focus-visible{outline:2px solid #e8b27d;outline-offset:-2px}
+#pontos{order:-1}.q{flex-basis:100%;height:0}
+@media(min-width:900px){#pontos{position:fixed;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top))}}
+#galeria{position:fixed;inset:0;overflow:auto;background:#1d1a16;padding:80px 16px 120px;display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));align-content:start}#galeria img{width:100%;height:auto;border-radius:4px;display:block}
+.imersivo header,.imersivo #pontos{display:none}
+#ir{display:none}
+@media(max-width:899px){#pontos{display:none!important}#ir{display:block}}
+@media(max-width:700px){header p{font-size:13px}nav{gap:6px;padding-left:8px;padding-right:8px}button,select{padding:0 11px;font-size:14px}}
+@media(max-height:480px){header p,#pontos{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="palco"><img id="capa" src="fotos/capa.jpg" alt="Sala de estar com sofá de linho, mesa de travertino e envidraçado para a varanda"></div>
+<div id="galeria" hidden><img src="fotos/capa.jpg" alt="Zona de estar" loading="lazy"><img src="fotos/tv.jpg" alt="Painel ripado, televisão e nicho" loading="lazy"><img src="fotos/noite.jpg" alt="A sala à noite" loading="lazy"></div>
+<header><h1>Sala de demonstração, 35 m²</h1><p>Espaço fictício. Mobiliário e paisagem são simulação.</p></header>
+<div id="estado" role="status">A carregar a sala</div>
+<nav aria-label="Controlos da visita"><div class="g" id="pontos"></div><span class="q"></span>
+<div class="g"><button data-modo="visita" aria-pressed="true">Visita</button><button data-modo="guiada" aria-pressed="false">Guiada</button><button data-modo="maquete" aria-pressed="false">Maquete</button><button data-modo="planta" aria-pressed="false">Planta</button><button data-modo="exterior" aria-pressed="false">Exterior</button></div>
+<div class="g"><select id="ir" aria-label="Ir para"></select><select id="amb" aria-label="Luz do dia"></select><select id="nivel" aria-label="Qualidade gráfica"></select><button id="cheio">Ecrã inteiro</button></div></nav>
+<script type="module" src="sala.bundle.js"></script></body></html>
