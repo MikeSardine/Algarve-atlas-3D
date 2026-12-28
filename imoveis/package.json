@@ -1,0 +1,1 @@
+{ "type": "module", "private": true, "scripts": { "test": "node --test testes/calculos.test.js testes/importar.test.js testes/detetar.test.js" } }

@@ -1,0 +1,36 @@
+# Apresentações de imóveis
+
+Página do comprador em `index.html`, estúdio do agente em `estudio/`. Sem compilação: são ficheiros estáticos com caminhos relativos, por isso funciona no GitHub Pages dentro de `/Algarve-atlas-3D/imoveis/`.
+
+| Endereço | O que abre |
+|---|---|
+| `./` | Imóvel fictício de demonstração (`p/exemplo/imovel.json`) |
+| `./?p=<nome>` | Imóvel publicado em `p/<nome>/`, ou no servidor quando está ligado |
+| `./?rascunho=<id>` | Pré-visualização de um rascunho, só no browser que o criou |
+| `./estudio/` | Criar e editar imóveis |
+
+## Onde ficam os dados
+
+Os rascunhos ficam no IndexedDB do browser do agente. Não são publicados nem passam para outro aparelho. A publicação só existe quando `js/config.js` tem o endereço e a chave pública de um projeto Supabase. Nunca se colocam chaves privadas nesta pasta.
+
+## Níveis do modelo 3D
+
+| Origem | O que a página diz ao comprador |
+|---|---|
+| Sem planta | Volume ilustrativo |
+| Planta desenhada ou lida no estúdio | Modelo feito a partir da planta, sem mobília |
+| GLB de um arquiteto | Modelo de arquitetura |
+| GLB feito com imagens do imóvel | Reconstrução de imagens reais |
+
+"Digitalizar imóvel" guarda as fotografias por divisão e cria um ZIP para COLMAP ou Nerfstudio. A reconstrução corre fora do browser.
+
+## Código
+
+- `js/pagina.js`: página do comprador. `js/estudio.js`: os cinco passos.
+- `js/planta.js` e `js/solar.js`: geometria e posição do sol, sem DOM. `js/modelo3d.js`: a cena 3D, substituível (`vista`, `sol`, `destruir`).
+- `js/fotos.js`, `js/importar.js`, `js/planta-detetar.js`: análise feita no próprio browser, sem IA.
+- `vendor/`: three.js 0.188, Leaflet, PDF.js e fflate alojados aqui, para a página não depender de servidores de terceiros.
+
+Testes: `npm test` nesta pasta. Para ver localmente: `python3 -m http.server` e abrir a pasta no browser.
+
+Mapas e moradas usam o OpenStreetMap (blocos, Nominatim e Overpass), que tem limites de utilização. Com muito tráfego, trocar por um fornecedor pago.

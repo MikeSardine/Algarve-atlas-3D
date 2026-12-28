@@ -1,0 +1,35 @@
+@font-face{font-family:"Cormorant Garamond";src:url(../vendor/fontes/cormorant-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../vendor/fontes/cormorant-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(../vendor/fontes/playfair-500.woff2) format("woff2");font-weight:400 600;font-display:swap}
+@font-face{font-family:Manrope;src:url(../vendor/fontes/manrope.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Inter;src:url(../vendor/fontes/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--branco:#faf9f6;--areia:#ede8df;--grafite:#202321;--verde:#183c35;--ouro:#b69a68;--mudo:#62655f;--fio:#d9d2c5;--erro:#9b3226;--titulo:"Cormorant Garamond","Iowan Old Style",Georgia,serif;--texto:Manrope,system-ui,sans-serif;--marca:var(--verde);--sobre:#fff;--lado:clamp(20px,5vw,80px)}
+[data-letra=playfair]{--titulo:"Playfair Display",Georgia,serif;--texto:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:76px}
+body{margin:0;background:var(--branco);color:var(--grafite);font:400 16px/1.65 var(--texto);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--titulo);font-weight:500;line-height:1.04;letter-spacing:-.012em;margin:0;text-wrap:balance}
+h2{font-size:clamp(36px,5vw,60px)}h3{font-size:clamp(25px,2.6vw,32px);line-height:1.12}
+p{margin:0;text-wrap:pretty}img,video,canvas,svg{display:block;max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;-webkit-tap-highlight-color:transparent}
+a{color:inherit;text-underline-offset:.2em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--ouro);outline-offset:3px}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.25;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 26px;border:1px solid currentColor;border-radius:3px;font-weight:600;font-size:15px;text-decoration:none;transition:background .2s,color .2s}
+.bt.cheio{background:var(--marca);border-color:var(--marca);color:var(--sobre)}.bt.claro{background:var(--branco);border-color:var(--branco);color:var(--grafite)}
+.bt:disabled{opacity:.45;cursor:default}
+.ib{width:46px;height:46px;display:grid;place-items:center;border-radius:50%}
+.nota{font-size:14px;line-height:1.55;color:var(--mudo)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:32px;background:none;margin:0;touch-action:pan-y}
+input[type=range]::-webkit-slider-runnable-track{height:2px;background:color-mix(in srgb,currentColor 35%,transparent)}
+input[type=range]::-moz-range-track{height:2px;background:color-mix(in srgb,currentColor 35%,transparent)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-11px;border-radius:50%;background:var(--ouro);border:0}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--ouro);border:0}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+/* planta */
+.pl{width:100%;height:auto;overflow:visible}.pl .sala{fill:var(--areia);transition:fill .2s;stroke:none}.pl .fora{fill:color-mix(in srgb,var(--areia) 45%,var(--branco))}
+.pl .parede{fill:var(--grafite)}.pl .guarda{stroke:var(--grafite);stroke-width:.03;fill:none}.pl .vidro{stroke:var(--grafite);stroke-width:.03;fill:none}.pl .folha{stroke:color-mix(in srgb,var(--grafite) 55%,transparent);stroke-width:.03;fill:none}
+.pl text{font-family:var(--texto);font-size:.31px;font-weight:600;text-anchor:middle;fill:var(--grafite);pointer-events:none}.pl text.m{font-weight:400;font-size:.27px}
+.pl a,.pl [role=button]{cursor:pointer;outline:none}.pl [role=button]:hover .sala{fill:color-mix(in srgb,var(--ouro) 38%,var(--areia))}.pl [role=button]:focus-visible .sala{stroke:var(--ouro);stroke-width:.1}.pl .at .sala{fill:var(--marca)}.pl .at text{fill:var(--sobre)}

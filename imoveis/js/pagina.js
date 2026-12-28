@@ -1,0 +1,145 @@
+// Página do comprador. Não contém nada do editor: recebe uma ficha e desenha-a.
+import { $, h, icone, euros, num, telefone, email, url, cor, contraste, posicao, EXTERIOR } from './comum.js';
+import { TEXTOS, nomeDivisao } from './textos.js';
+import { carregar, capa, grupos, planta, nQuartos, distancia } from './dados.js';
+import { desenhar } from './planta-svg.js';
+import * as P from './planta.js';
+import { abrirFoto, abrirTodas } from './galeria.js';
+import { criarSol, estado, agora, percurso } from './sol-ui.js';
+
+let D, L = 'pt', T, solUI, palco, plano;
+const nome = v => v?.id === '' ? T.tipos.outro : v ? nomeDivisao(v, D.divisoes, L) : '';
+const div = id => D.divisoes.find(v => v.id === id);
+const tr = o => o?.[L] || o?.pt || '';
+const legenda = f => [f.pano && T.tPano, div(f.div) ? nome(div(f.div)) : tr(D.title)].filter(Boolean).join(', ');
+const ir = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+let tAviso; function aviso(t) { $('.aviso')?.remove(); document.body.append(h('div', { class: 'aviso', role: 'status' }, t)); clearTimeout(tAviso); tAviso = setTimeout(() => $('.aviso')?.remove(), 3500); }
+async function copiar(t) { try { await navigator.clipboard.writeText(t); } catch { const a = h('textarea', { style: 'position:fixed;opacity:0' }, t); document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } }
+async function partilhar() { if (D.modo === 'rascunho') return aviso(T.soLocal); const l = location.origin + location.pathname + (new URLSearchParams(location.search).get('p') ? '?p=' + D.slug : ''); if (navigator.share) { try { await navigator.share({ title: tr(D.title), url: l }); return; } catch (e) { if (e.name === 'AbortError') return; } } await copiar(l); aviso(T.copiado); }
+const local = () => [D.place, D.district !== D.place && D.district].filter(Boolean).join(', ');
+const cabe = d => d.level == null ? null : +d.level || T.rc;
+
+function modos() {
+  const m = [];
+  if (D.fotos.some(f => !f.pano)) m.push(['fotos', T.tFotos]);
+  if (D.fotos.some(f => f.pano)) m.push(['pano', T.tPano]);
+  if (url(D.video)) m.push(['video', T.tVideo]);
+  m.push(['m3', T.t3d]);
+  if (plano) m.push(['>planta', T.tPlanta]);
+  m.push(['>sol', T.tSol]); if (D.place) m.push(['>local', T.tLocal]);
+  return m;
+}
+
+function criarPalco() {
+  const el = h('div', { class: 'palco', id: 'palco', role: 'tabpanel' }), leg = h('p', { class: 'nota legenda' }); let limpar = null, vez = 0, atual = null;
+  const ecra = () => (document.fullscreenEnabled || document.webkitFullscreenEnabled) && h('div', { class: 'cx' }, h('button', { class: 'ib', 'aria-label': T.ecra, onclick: () => document.fullscreenElement ? document.exitFullscreen() : (el.requestFullscreen || el.webkitRequestFullscreen).call(el) }, icone('ecra')));
+  const mini = id => plano && plano.divisoes.some(q => q.id === id) ? h('div', { class: 'mini', 'aria-hidden': 'true' }, desenhar(plano, { ativo: id })) : null;
+  function limpa() { limpar?.(); limpar = null; el.replaceChildren(); el.className = 'palco'; }
+
+  function fotos(inicio) {
+    const gs = grupos(D), lista = gs.flatMap(g => g.fotos), lig = plano && P.ligacoes(plano), figs = new Map(); let i = Math.max(0, inicio ? lista.findIndex(f => f.div === inicio) : lista.indexOf(capa(D)));
+    const tit = h('h3'), sai = h('div', { class: 'saidas' }), conta = h('span'), cam = h('div', { style: 'inset:0' }); let x0 = null, mm = h('div');
+    el.append(cam, h('div', { class: 'veu' }), mm, h('div', { class: 'pe' }, h('div', { 'aria-live': 'polite' }, tit, sai), h('div', { class: 'setas' }, conta, h('button', { class: 'ib', 'aria-label': T.ant, onclick: () => vai(i - 1) }, icone('esq')), h('button', { class: 'ib', 'aria-label': T.seg, onclick: () => vai(i + 1) }, icone('dir')))), ecra() || '');
+    cam.style.touchAction = 'pan-y'; cam.addEventListener('pointerdown', e => x0 = [e.clientX, e.clientY]); cam.addEventListener('pointerup', e => { if (!x0) return; const dx = e.clientX - x0[0], dy = e.clientY - x0[1]; x0 = null; if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) vai(i + (dx < 0 ? 1 : -1)); else if (Math.hypot(dx, dy) < 7 && !document.fullscreenElement) abrirFoto(lista, i, T, legenda); });
+    function vai(n) {
+      i = (n + lista.length) % lista.length; const f = lista[i];
+      if (!figs.has(f.id)) { const im = h('img', { src: f.src, alt: legenda(f), draggable: 'false' }); if (f.mini) im.style.background = `center/cover url("${f.mini}")`; const fg = h('div', { class: 'fig' }, im); figs.set(f.id, fg); cam.append(fg); fg.offsetWidth; }
+      for (const [k, v] of figs) v.classList.toggle('on', k === f.id);
+      tit.textContent = div(f.div) ? nome(div(f.div)) : tr(D.title); conta.textContent = `${i + 1}/${lista.length}`;
+      const viz = [...(lig?.get(f.div) || [])]; if (lig) for (const v of [...viz]) if (!lista.some(q => q.div === v)) for (const w of lig.get(v)) if (w !== f.div && !viz.includes(w)) viz.push(w);
+      const alvo = viz.filter(v => lista.some(q => q.div === v)); sai.replaceChildren(...alvo.map(v => h('button', { onclick: () => vai(lista.findIndex(q => q.div === v)) }, T.irPara(nome(div(v))))));
+      const nm = mini(f.div) || h('div'); mm.replaceWith(nm); mm = nm;
+      new Image().src = lista[(i + 1) % lista.length].src;
+    }
+    vai(i); leg.textContent = T.niveis.fotos; return { ir: id => { const k = lista.findIndex(f => f.div === id); if (k >= 0) vai(k); } };
+  }
+
+  // Quando o 3D ou o 360 não abre, a melhor fotografia ocupa o lugar dele.
+  function semGrafico() { limpa(); const f = capa(D); if (f) el.append(h('img', { src: f.src, alt: legenda(f) }), h('div', { class: 'veu' })); el.append(h('div', { class: 'pe' }, h('p', { role: 'status', style: 'font-size:16px' }, T.falha3d), f ? h('button', { class: 'bt claro', onclick: () => abrir('fotos') }, T.tFotos) : '')); leg.textContent = ''; }
+  const espera = () => { const f = capa(D); el.append(...(f ? [h('img', { class: 'cap', src: f.mini || f.src, alt: '' })] : []), h('div', { class: 'espera', role: 'status' }, T.carregar3d)); };
+
+  async function pano(id) {
+    const ps = D.fotos.filter(f => f.pano), f = ps.find(p => p.id === id || p.div === id) || ps[0], n = ++vez; espera();
+    try {
+      const M = await import('./pano.js'); if (n !== vez) return; const cone = h('p');
+      const v = await M.criar(el, { foto: { ...f, div: div(f.div) || { id: '', tipo: 'outro' } }, pontos: (f.pontos || []).map(p => ({ ...p, div: div(p.div) })).filter(p => p.div && ps.some(q => q.div === p.div.id)), T, nome, aoIr: d => { limpa(); pano(d.id); }, aoRodar: y => { if (f.rumo != null) cone.textContent = T.rumos[Math.round(((f.rumo + y * 180 / Math.PI) % 360 + 360) % 360 / 45) % 8]; } });
+      if (n !== vez) return v.destruir(); el.querySelectorAll('.cap,.espera').forEach(e => e.remove()); el.classList.add('olhar'); limpar = v.destruir;
+      el.append(h('div', { class: 'veu' }), mini(f.div) || '', h('div', { class: 'pe', style: 'pointer-events:none' }, h('div', {}, h('h3', {}, nome(div(f.div))), cone, h('p', {}, tr(f.nota) || T.panoDica)), ps.length > 1 && h('div', { class: 'vistas', style: 'pointer-events:auto' }, ps.map(p => h('button', { 'aria-pressed': String(p === f), onclick: () => { limpa(); pano(p.id); } }, nome(div(p.div)) || T.tPano)))), ecra() || ''); leg.textContent = T.niveis.pano;
+    } catch (e) { console.warn(e); if (n === vez) semGrafico(); }
+  }
+
+  let modelo = null;
+  async function m3(op = {}) {
+    const n = ++vez; el.classList.add('m3'); espera();
+    try {
+      const M = await import('./modelo3d.js'); if (n !== vez) return; const cx = h('div', { style: 'inset:0' }); el.prepend(cx);
+      const v = await M.criar(cx, D, { planta: plano, textos: T, aoFalhar: semGrafico }); if (n !== vez) return v.destruir(); modelo = v; el.querySelectorAll('.cap,.espera').forEach(e => e.remove());
+      const hora = h('input', { type: 'range', min: 5, max: 22, step: .25, 'aria-label': T.solHora, oninput: e => estado.mudar({ hora: +e.target.value }) }), oh = h('span'), om = h('span'), dica = h('p', {}), tempo = h('div', { class: 'tempo' }, om, hora, oh);
+      const bts = v.vistas.map(k => h('button', { onclick: () => { v.vista(k); marca(k); } }, T.vistas[k]));
+      const marca = k => { bts.forEach((b, i) => b.setAttribute('aria-pressed', String(v.vistas[i] === k))); const d = ['interior', 'andar'].includes(k); el.classList.toggle('dentro', d); el.classList.toggle('olhar', d || k === 'varanda'); dica.textContent = d || k === 'varanda' ? T.andarDica : k === 'cinema' ? '' : T.orbDica; };
+      const luz = () => { const p = agora(D); v.sol(D.front == null && plano?.rumo == null ? { az: p.az, el: p.el } : p, percurso(D)); hora.value = estado.hora; const H = Math.round(estado.hora * 4) / 4; oh.textContent = `${String(Math.floor(H)).padStart(2, '0')}:${String(H % 1 * 60).padStart(2, '0')}`; om.textContent = T.meses[estado.mes]; el.classList.toggle('noite', p.el < 4); };
+      estado.addEventListener('muda', luz); v.guia(true); luz(); limpar = () => { estado.removeEventListener('muda', luz); v.destruir(); modelo = null; };
+      el.append(h('div', { class: 'veu' }), h('div', { class: 'pe' }, dica, h('div', { class: 'vistas' }, bts), tempo), ecra() || ''); leg.textContent = T.niveis[v.nivel];
+      if (op.div) { v.irPara(op.div); marca('andar'); } else if (op.vista && v.vistas.includes(op.vista)) { v.vista(op.vista, 0); marca(op.vista); } else marca('exterior');
+    } catch (e) { console.warn('Modelo 3D indisponível:', e); if (n === vez) semGrafico(); }
+  }
+  const abas = h('div', { class: 'abas', role: 'tablist', 'aria-label': T.expH }, modos().map(([k, t]) => k[0] === '>' ? h('button', { onclick: () => ir(k.slice(1)) }, t) : h('button', { role: 'tab', 'data-m': k, onclick: () => abrir(k) }, t)));
+  function abrir(k, op) { vez++; limpa(); atual = k; abas.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.m === k))); if (k === 'fotos') return fotos(op); if (k === 'pano') return pano(op); if (k === 'm3') return m3(op); el.append(h('video', { src: url(D.video), controls: true, playsInline: true, preload: 'metadata', poster: capa(D)?.src })); leg.textContent = ''; }
+  if (D.fotos.some(f => !f.pano)) abrir('fotos'); else { const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { io.disconnect(); if (!atual) abrir('m3'); } }, { rootMargin: '300px' }); io.observe(el); }
+  return { sec: h('section', { class: 'explorar', id: 'explorar' }, h('div', { class: 'cab' }, h('h2', {}, T.expH), abas), el, leg), abrir, destruir() { vez++; limpa(); } };
+}
+
+function secPlanta() {
+  const aside = h('aside', { 'aria-live': 'polite' }), ds = h('div', { class: 'ds' }), ps = P.paredes(plano), js = P.janelas(plano, ps); let at = grupos(D).map(g => g.div.id).find(id => plano.divisoes.some(q => q.id === id)) || plano.divisoes[0].id;
+  const a = q => num(P.areaUtil(plano, q.id, ps), L, 1) + ' m²';
+  function pinta(foco) {
+    ds.replaceChildren(desenhar(plano, { ativo: at, aoEscolher: id => { at = id; pinta(true); }, rotulos: q => [nome(div(q.id)), a(q)] })); if (foco) ds.querySelector(`[data-id="${CSS.escape(at)}"]`)?.focus({ preventScroll: true });
+    const q = plano.divisoes.find(x => x.id === at), fs = D.fotos.filter(f => f.div === at && !f.pano), m = P.medidas(plano, at), ru = [...new Set(js.filter(j => j.div === at && j.rumo != null).map(j => T.rumos[Math.round(j.rumo / 45) % 8]))];
+    aside.replaceChildren(fs.length ? h('div', { class: 'im' }, fs.map(f => h('button', { 'aria-label': legenda(f), onclick: () => abrirFoto(fs, fs.indexOf(f), T, legenda) }, h('img', { src: f.src, alt: '', loading: 'lazy' })))) : '', h('h3', {}, nome(div(at))), h('dl', { class: 'fic' }, h('dt', {}, T.carac.area || 'Área'), h('dd', {}, a(q)), h('dt', {}, T.dims), h('dd', {}, `${num(m[0], L, 1)} × ${num(m[1], L, 1)} m`), ru.length ? [h('dt', {}, T.janelas), h('dd', {}, ru.join(', '))] : ''), fs.length ? '' : h('p', { class: 'nota', style: 'margin-bottom:18px' }, T.semFoto), h('button', { class: 'bt', onclick: () => { palco.abrir('m3', { div: at }); ir('palco'); } }, icone('cubo'), T.vistas.andar));
+  }
+  pinta(); return h('section', { class: 'planta', id: 'planta' }, h('h2', {}, T.planH), h('p', { style: 'margin-top:12px' }, T.planP), h('div', { class: 'dois' }, h('div', {}, ds, h('p', { class: 'nota', style: 'margin-top:18px' }, T.aprox)), aside));
+}
+
+function secLocal() {
+  const p = posicao(D), mapa = h('div', { class: 'mapa' }), perto = (D.perto || []).map(x => ({ n: tr(x.nome), d: x.lat != null && p.exata ? distancia(p, x) : null })).filter(x => x.n).sort((a, b) => a.d - b.d);
+  async function mostrar() {
+    try { if (!$('link[data-mapa]')) document.head.append(h('link', { rel: 'stylesheet', href: 'vendor/leaflet.css', 'data-mapa': '' })); const G = (await import('../vendor/leaflet.js')).default, c = [p.lat, p.lng]; mapa.replaceChildren(); const m = G.map(mapa, { scrollWheelZoom: false }).setView(c, D.mostrarMorada ? 16 : 13); let ok = false, mau = 0;
+      G.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' }).on('tileload', () => ok = true).on('tileerror', () => { if (++mau === 4 && !ok) { m.remove(); mapa.className = 'mapa'; mapa.replaceChildren(h('p', {}, T.falhaMapa), h('strong', {}, local())); } }).addTo(m); G.circle(c, { radius: D.mostrarMorada ? 25 : 700, color: '#183c35', weight: 1.5, fillOpacity: .14 }).addTo(m); } catch { mapa.replaceChildren(h('p', {}, T.falhaMapa), h('strong', {}, local())); }
+  }
+  if (p.exata) mapa.append(h('button', { class: 'bt cheio', onclick: mostrar }, icone('pino'), T.mapa), h('p', { class: 'nota' }, T.mapaNota));
+  return h('section', { class: 'local2', id: 'local' }, h('h2', {}, T.locH), h('div', { class: 'dois' }, h('div', {}, h('h3', {}, local()), D.mostrarMorada && D.address ? h('p', { style: 'margin-top:8px' }, D.address) : p.exata ? h('p', { class: 'nota', style: 'margin-top:8px' }, T.zona) : '', perto.length ? [h('ul', { class: 'perto' }, perto.map(x => h('li', {}, h('span', {}, x.n), x.d != null && h('strong', {}, x.d < 1 ? Math.round(x.d * 100) * 10 + ' m' : num(x.d, L, 1) + ' km')))), h('p', { class: 'nota' }, T.linha)] : ''), p.exata ? mapa : ''));
+}
+
+function secContacto() {
+  const c = D.consultor || {}, tel = telefone(c.tel), em = email(c.email), m = h('textarea', { id: 'msg' }, T.msg(tr(D.title), D.place, D.price ? euros(D.price, L) : ''));
+  const bc = h('button', { class: 'bt' + (tel || em ? '' : ' cheio'), onclick: async () => { await copiar(m.value); aviso(T.copiou); } }, T.copiar);
+  return h('section', { class: 'contacto', id: 'contacto' }, h('div', { class: 'dois' }, h('div', {}, h('h2', {}, T.conH), h('p', { style: 'margin-top:12px' }, T.conP), h('div', { class: 'pessoa' }, url(c.foto) && h('img', { src: url(c.foto), alt: '' }), h('div', {}, h('b', {}, c.nome || D.marca?.nome || ''), c.nome && D.marca?.nome && h('span', {}, D.marca.nome), tel && h('div', {}, h('a', { href: 'tel:+' + tel }, '+' + tel.replace(/^351(\d{3})(\d{3})(\d{3})$/, '351 $1 $2 $3')))))),
+    h('div', {}, h('label', { for: 'msg' }, T.msgRot), m, h('div', { class: 'acoes' }, tel && h('a', { class: 'bt cheio', target: '_blank', rel: 'noopener', href: '#', onclick: e => { e.currentTarget.href = `https://wa.me/${tel}?text=${encodeURIComponent(m.value)}`; } }, T.wa), em && h('a', { class: 'bt', href: '#', onclick: e => { e.currentTarget.href = `mailto:${em}?subject=${encodeURIComponent(tr(D.title))}&body=${encodeURIComponent(m.value)}`; } }, icone('correio'), T.mail), bc), !tel && !em && h('p', { class: 'nota', style: 'margin-top:16px' }, T.semCont))));
+}
+
+function desenharPagina() {
+  T = TEXTOS[L]; document.documentElement.lang = L; document.title = tr(D.title) || T.t3d; solUI?.destruir(); palco?.destruir();
+  const f = capa(D), M = D.marca || {}, nq = nQuartos(D), b = document.body, temVisita = D.fotos.some(x => x.pano) || !!plano, gs = grupos(D), todas = gs.flatMap(g => g.fotos);
+  document.documentElement.dataset.letra = M.letra === 'playfair' ? 'playfair' : ''; const mc = cor(M.cor); if (mc) { b.style.setProperty('--marca', mc); b.style.setProperty('--sobre', contraste(mc).claro >= 4.5 ? '#fff' : '#202321'); }
+  palco = criarPalco();
+  const mudar = () => { const y = scrollY; L = L === 'pt' ? 'en' : 'pt'; try { localStorage.setItem('lingua', L); } catch { /* sem armazenamento */ } desenharPagina(); scrollTo(0, y); };
+  const area = D.areaUtil || D.areaBruta, dados = [nq && ['cama', T.quartos, nq], D.baths && ['banho', T.banhos, D.baths], area && ['area', D.areaUtil ? T.area : T.areaB, num(area, L) + ' m²'], D.garage && ['carro', T.estac, T.lugares(+D.garage)], cabe(D) != null ? ['piso', T.piso, cabe(D)] : D.floors > 1 && ['piso', T.pisos, D.floors], D.energy && ['energia', T.energia, D.energy === 'curso' ? T.curso : D.energy], D.price && area && ['euro', T.m2, euros(D.price / area, L)]].filter(Boolean);
+  const extra = [D.areaUtil && D.areaBruta && `${T.areaB}: ${num(D.areaBruta, L)} m²`, D.areaExt && `${T.areaE}: ${num(D.areaExt, L)} m²`, ...['pool', 'garden', 'lift', 'ac'].filter(k => D[k]).map(k => T.carac[k]), ...['balconies', 'terraces'].filter(k => D[k] > 0).map(k => `${T.carac[k]}: ${D[k]}`), D.year && `${T.carac.year}: ${D.year}`, D.state && `${T.carac.state}: ${T.estados[D.state] || D.state}`].filter(Boolean);
+  const tx = tr(D.desc), hi = D.destaques?.[L]?.length ? D.destaques[L] : D.destaques?.pt || [], menu = h('nav', { class: 'menu', 'aria-label': tr(D.title) }, h('b', {}, tr(D.title)), [todas.length && ['galeria', 'foto', 'fotos'], ['explorar', 'cubo', 'explorar'], plano && ['planta', 'planta', 'planta'], ['sol', 'sol', 'sol'], ['contacto', 'correio', 'contacto']].filter(Boolean).map(([id, i, t]) => h('button', { onclick: () => ir(id) }, icone(i), T.nav[t])));
+  solUI = criarSol(D, plano, T, nome, { verNoModelo: () => { palco.abrir('m3', { vista: plano ? 'semteto' : 'aerea' }); ir('palco'); } });
+  const chefe = h('header', { class: 'capa' }, f && h('img', { src: f.src, alt: legenda(f), fetchpriority: 'high', style: f.mini && `background:center/cover url("${f.mini}")` }), h('div', { class: 'topo' }, h('div', { class: 'logo' }, url(M.logo) ? h('img', { src: url(M.logo), alt: M.nome || '' }) : M.nome || ''), h('div', {}, h('button', { onclick: mudar, lang: L === 'pt' ? 'en' : 'pt' }, T.outra), h('button', { class: 'ib', 'aria-label': T.partilhar, onclick: partilhar }, icone('partilhar')))),
+    h('div', { class: 'txt' }, h('p', { class: 'local' }, local()), h('h1', {}, tr(D.title)), h('p', { class: 'num' }, D.price && h('span', {}, euros(D.price, L)), D.beds && h('span', {}, D.beds), area && h('span', {}, num(area, L) + ' m²')), h('div', { class: 'acoes' }, h('button', { class: 'bt claro', onclick: () => ir('explorar') }, T.explorar), temVisita && h('button', { class: 'bt', onclick: () => { D.fotos.some(x => x.pano) && !D.exemplo ? palco.abrir('pano') : plano ? palco.abrir('m3', { vista: 'andar' }) : palco.abrir('pano'); ir('palco'); } }, T.visita))));
+  b.replaceChildren(h('a', { class: 'saltar', href: '#conteudo', onclick: e => { e.preventDefault(); ir('conteudo'); } }, T.saltar), D.exemplo && h('div', { class: 'demo' }, h('span', {}, T.exemplo), !document.documentElement.dataset.imovel && !new URLSearchParams(location.search).has('p') && h('a', { href: 'estudio/' }, T.criar)) || '', chefe,
+    h('main', { id: 'conteudo' }, h('section', { 'aria-label': T.descH, style: 'padding-block:0' }, h('dl', { class: 'dados' }, dados.map(([i, t, v]) => h('div', {}, icone(i), h('dt', {}, t), h('dd', {}, String(v)))))), palco.sec,
+      (tx || hi.length || extra.length) ? h('section', { class: 'casa' }, h('div', {}, h('h2', {}, T.descH), hi.length ? h('ul', {}, hi.map(x => h('li', {}, x))) : ''), h('div', {}, tx && h('p', { class: 'corpo', lang: L !== 'pt' && !D.desc?.[L] ? 'pt' : null }, tx), L !== 'pt' && tx && !D.desc?.[L] && h('p', { class: 'nota' }, T.orig), extra.length ? h('p', { class: 'extra' }, extra.join('. ') + '.') : '', url(D.certificado) && h('p', { style: 'margin-top:14px' }, h('a', { href: url(D.certificado), target: '_blank', rel: 'noopener' }, T.certificado)))) : '',
+      todas.length ? h('section', { class: 'galeria', id: 'galeria' }, h('div', { class: 'cab' }, h('h2', {}, T.galH), h('button', { class: 'bt', onclick: () => abrirTodas(gs, T, nome, legenda) }, T.todas(todas.length))), h('div', { class: 'mosaico' }, [f, ...todas.filter(x => x !== f)].filter(Boolean).slice(0, todas.length >= 5 ? 5 : 1).map(x => h('button', { 'aria-label': legenda(x), onclick: () => abrirFoto(todas, todas.indexOf(x), T, legenda) }, h('img', { src: x.src, alt: '', loading: 'lazy' }))))) : '',
+      plano ? secPlanta() : '', solUI.el, D.place ? secLocal() : '', secContacto()),
+    h('footer', {}, h('strong', {}, M.nome || ''), M.ami && h('span', {}, `${T.ami} ${M.ami}`), M.assinatura && h('span', {}, M.assinatura), D.exemplo && h('span', {}, T.exemplo), D.creditos?.length ? h('details', {}, h('summary', {}, T.creditos), h('ul', {}, D.creditos.map(([a, q, u]) => h('li', {}, a + ': ', /^https:/.test(u) ? h('a', { href: u, rel: 'noopener', target: '_blank' }, q) : q)))) : ''), menu);
+  new IntersectionObserver(([e]) => menu.classList.toggle('on', !e.isIntersecting), { rootMargin: '-35% 0px 0px' }).observe(chefe);
+}
+
+try {
+  D = await carregar(); for (const f of D.fotos) { f.src = url(f.src); f.mini = url(f.mini); } D.fotos = D.fotos.filter(f => f.src); plano = planta(D);
+  try { L = localStorage.getItem('lingua'); } catch { /* sem armazenamento */ } if (!TEXTOS[L]) L = /^pt/i.test(navigator.language || 'pt') ? 'pt' : 'en';
+  desenharPagina(); document.documentElement.dataset.pronto = '1';
+} catch (e) { console.warn(e); T = TEXTOS[/^pt/i.test(navigator.language) ? 'pt' : 'en']; document.title = T.erroH; document.body.replaceChildren(h('section', { class: 'erro' }, h('h1', { style: 'font-size:clamp(40px,7vw,72px)' }, T.erroH), h('p', {}, T.erroP))); }
