@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Quinta da Alfarrobeira, showroom 3D</title>
+<meta name="description" content="Showroom 3D interativo de um empreendimento residencial fictício no Algarve: casas, preços, horas de sol, vista da varanda e visita ao interior.">
+<meta name="theme-color" content="#183C35">
+<link rel="preload" as="image" href="assets/poster.jpg" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="vendor/fonts/manrope-latin-wght-normal.woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.js"><link rel="modulepreload" href="js/view.js">
+<link rel="stylesheet" href="css/app.css">
+</head><body>
+<main id="stage"><img id="poster" src="assets/poster.jpg" alt="">
+<header id="head"><h1 id="name"></h1><p id="sub"></p></header>
+<div id="pins"></div>
+<div id="msg" role="status"></div>
+<div id="legend" hidden></div>
+<div id="tools" role="toolbar"></div>
+<section id="sun" hidden></section>
+<button id="exit" class="pill" hidden></button>
+<div id="interior" hidden></div>
+</main>
+<aside id="side"><button id="grab" aria-label="Painel"></button><div id="body"></div></aside>
+<dialog id="offer"></dialog>
+<noscript>Este showroom precisa de JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body></html>
