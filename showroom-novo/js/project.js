@@ -13,7 +13,9 @@ export const PROJECT={
   // Modelos profissionais GLB por bloco, em metros, com a origem no centro da base: {A:'assets/models/bloco-a.glb'}
   models:{},
   // Conteúdo real por casa, exportado do estúdio: {'A-3.2':'media/A-3.2/'}
-  media:{}
+  media:{},
+  // Página da sala de demonstração fotorrealista, fictícia, em relação a esta página: '../sala/'. Vazio: o botão não aparece
+  sala:'../sala/'
 };
 export const FH=3.15,DEP=11,BAL=2.4,STATES=['livre','reservado','vendido','indisponivel'];
 const KEY=PROJECT.id+'-edits';
