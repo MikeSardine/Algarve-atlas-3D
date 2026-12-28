@@ -6,10 +6,10 @@ import {uTime,uSunDir,uSunCol,uNight,uDith} from './materials.js';
 import {smooth} from './landscape.js';
 // Níveis gráficos. O nível inicial depende do dispositivo; a resolução adapta-se depois ao tempo real de cada imagem.
 export const TIERS={
-  ultra:{dpr:2,shadow:4096,post:true,ao:'High',trees:900,grass:52000,far:true},
-  high:{dpr:1.6,shadow:4096,post:true,ao:'Medium',half:true,trees:720,grass:26000},
-  balanced:{dpr:2,shadow:2048,post:false,a2c:true,trees:420,grass:9000},
-  performance:{dpr:1,shadow:1024,post:false,a2c:true,trees:200,grass:0,low:true}};
+  ultra:{dpr:2,parado:2,shadow:4096,post:true,ao:'High',trees:900,grass:52000,far:true},
+  high:{dpr:1.6,parado:2,shadow:4096,post:true,ao:'Medium',half:true,trees:720,grass:26000},
+  balanced:{dpr:2,parado:3,shadow:2048,post:false,a2c:true,trees:420,grass:9000},
+  performance:{dpr:1,parado:2,shadow:1024,post:false,a2c:true,trees:200,grass:0,low:true}};
 export function detect(gl){const q=new URLSearchParams(location.search).get('q')||localStorage.getItem('showroom-q');if(TIERS[q])return q;const mob=matchMedia('(pointer:coarse)').matches,x=gl.getExtension('WEBGL_debug_renderer_info'),n=x?gl.getParameter(x.UNMASKED_RENDERER_WEBGL):'',mem=navigator.deviceMemory||8,cpu=navigator.hardwareConcurrency||4;
   if(/swiftshader|llvmpipe|software/i.test(n))return'performance';if(mob)return mem<=3||cpu<=4&&!/apple/i.test(n)?'performance':'balanced';if(/intel|uhd|iris/i.test(n)||cpu<=4)return'balanced';return/rtx|radeon (rx|pro)|apple m\d/i.test(n)?'ultra':'high'}
 const ease=k=>k<.5?4*k*k*k:1-(-2*k+2)**3/2;
@@ -29,8 +29,8 @@ export async function engine(stage){
   let comp=null,ao=null,P=null;
   if(Q.post){P=await import('../vendor/post.js');comp=new P.EffectComposer(R,new THREE.WebGLRenderTarget(4,4,{type:THREE.HalfFloatType}));ao=new P.N8AOPass(sc,cam,4,4);Object.assign(ao.configuration,{aoRadius:2.2,distanceFalloff:1,intensity:3,gammaCorrection:false,halfRes:!!Q.half});ao.configuration.color=new THREE.Color('#1a1410');ao.setQualityMode(Q.ao);comp.addPass(ao);comp.addPass(new P.UnrealBloomPass(new THREE.Vector2(4,4),.035,.45,1.6));comp.addPass(new P.OutputPass());
     comp.addPass(new P.ShaderPass({uniforms:{tDiffuse:{value:null},t:uTime,k:uDith},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:`varying vec2 v;uniform sampler2D tDiffuse;uniform float t,k;void main(){vec3 c=texture2D(tDiffuse,v).rgb;if(k>0.){vec2 p=1./vec2(textureSize(tDiffuse,0));c=mix(c,c*.5+.125*(texture2D(tDiffuse,v+vec2(p.x,0.)).rgb+texture2D(tDiffuse,v-vec2(p.x,0.)).rgb+texture2D(tDiffuse,v+vec2(0.,p.y)).rgb+texture2D(tDiffuse,v-vec2(0.,p.y)).rgb),k);}float l=dot(c,vec3(.2126,.7152,.0722));c=mix(vec3(l),c,.92);c=mix(c,c*c*(3.-2.*c),.16);c*=mix(vec3(.985,.995,1.02),vec3(1.02,1.004,.975),smoothstep(.15,.85,l));vec2 q=v-.5;c*=1.-dot(q,q)*.24;c+=(fract(sin(dot(gl_FragCoord.xy+t,vec2(12.9898,78.233)))*43758.5453)-.5)/200.;gl_FragColor=vec4(c,1.);}`}));comp.addPass(new P.SMAAPass())}
-  let ox=0,oy=0,w=0,h=0,scale=1,dirty=2,anim=null,busy=0,envKey='';
-  const size=()=>{w=stage.clientWidth;h=stage.clientHeight;if(!w||!h)return;const pr=Math.min(devicePixelRatio,Q.dpr)*scale;R.setPixelRatio(pr);R.setSize(w,h,false);comp?.setPixelRatio(pr);comp?.setSize(w,h);cam.aspect=w/h;ox||oy?cam.setViewOffset(w,h,ox,oy,w,h):cam.clearViewOffset();cam.updateProjectionMatrix();dirty=2};new ResizeObserver(size).observe(stage);size();
+  let ox=0,oy=0,w=0,h=0,scale=1,dirty=2,anim=null,busy=0,envKey='',nitido=false,afinar=0,mexeu=0;
+  const size=()=>{w=stage.clientWidth;h=stage.clientHeight;if(!w||!h)return;const pr=nitido?Math.min(devicePixelRatio,Q.parado):Math.min(devicePixelRatio,Q.dpr)*scale;R.setPixelRatio(pr);R.setSize(w,h,false);comp?.setPixelRatio(pr);comp?.setSize(w,h);cam.aspect=w/h;ox||oy?cam.setViewOffset(w,h,ox,oy,w,h):cam.clearViewOffset();cam.updateProjectionMatrix();dirty=2};new ResizeObserver(size).observe(stage);size();
   const col=c=>new THREE.Color(c),api={R,sc,cam,ctl,sun,tier,Q,THREE,ticks:[],
     offset(x,y){if(x===ox&&y===oy)return;ox=x;oy=y;size()},
     invalidate(n=2){dirty=Math.max(dirty,n)},
@@ -48,16 +48,19 @@ export async function engine(stage){
       anim={s:performance.now(),ms:still?1:ms,f0:cam.fov,fov,done,step(k){const e=ease(k),at2=t0.clone().lerp(at,e);cam.position.setFromSpherical(new THREE.Spherical(q0.radius*(q1.radius/q0.radius)**e,q0.phi+(q1.phi-q0.phi)*e,q0.theta+dt*e)).add(at2);ctl.target.copy(at2);cam.fov=this.f0+(fov-this.f0)*e;cam.updateProjectionMatrix();cam.lookAt(at2)}}},
     stop(){if(anim){anim=null;ctl.enabled=true}},
     render(){comp?comp.render():R.render(sc,cam)},
-    snapshot(q=.92){api.render();return new Promise(r=>R.domElement.toBlob(r,'image/jpeg',q))},
-    stats:()=>({tier,scale:+scale.toFixed(2),calls:R.info.render.calls,tris:R.info.render.triangles,tex:R.info.memory.textures,geo:R.info.memory.geometries}),
+    snapshot(q=.92){if(api.interior&&!nitido){nitido=true;size();afinar=dirty}api.render();return new Promise(r=>R.domElement.toBlob(r,'image/jpeg',q))},
+    stats:()=>({tier,scale:+scale.toFixed(2),pr:+R.getPixelRatio().toFixed(2),calls:R.info.render.calls,tris:R.info.render.triangles,tex:R.info.memory.textures,geo:R.info.memory.geometries}),
     get flying(){return!!anim}};
-  let last=0,acc=0,fr=0,slow=0;R.info.autoReset=false;
+  let last=0,acc=0,fr=0,slow=0,bom=0;R.info.autoReset=false;
   R.setAnimationLoop(now=>{const dt=Math.min(100,now-last);if(document.hidden||api.hold)return;
     for(const f of api.ticks)f(dt/1000,now);
     if(anim){const k=Math.max(0,Math.min(1,(now-anim.s)/anim.ms));anim.step(k);dirty=2;if(k>=1){const d=anim.done;anim=null;ctl.enabled=!api.lock;ctl.update();d?.()}}else if(!api.lock&&ctl.update())dirty=2;
+    // interior: parado, uma imagem na definição máxima do ecrã; ao mexer, volta à definição que mantém a fluidez
+    if(dirty&&!afinar){mexeu=now;if(nitido){nitido=false;size()}}else if(!dirty&&api.interior){if(nitido)return;if(now-mexeu>200){nitido=true;size();afinar=dirty}}
     // parado: a água e a folhagem continuam a mexer a 24 imagens/s nos níveis altos; nos outros, a imagem só é refeita quando algo muda
-    if(!dirty&&(Q.low||soft||now-last<(Q.post?40:66)))return;const moving=dirty>0;if(dirty)dirty--;last=now;uTime.value=now/1000;R.info.reset();api.render();api.after?.();
+    if(!dirty&&(Q.low||soft||now-last<(Q.post?40:66)))return;const moving=dirty>0;if(dirty)dirty--;if(afinar)afinar--;last=now;uTime.value=now/1000;R.info.reset();api.render();api.after?.();
     // resolução adaptativa, medida só em movimento contínuo
-    if(moving&&dt<100){acc+=dt;if(++fr===24){const m=acc/24;api.ms=m;acc=fr=0;if(m>30&&scale>.55&&++slow>1){scale=Math.max(.55,scale*.85);slow=0;size()}else if(m<13&&scale<1){scale=Math.min(1,scale*1.08);size()}else if(m<=30)slow=0}}});
+    if(moving&&dt<100){acc+=dt;if(++fr===24){const m=acc/24;api.ms=m;acc=fr=0;// acima de 36 ms falta capacidade; 33 ms é o limite do iPhone em poupança de energia. Recupera depois de 5 medições a 60 imagens/s
+      if(m>36){bom=0;if(scale>.55&&++slow>1){scale=Math.max(.55,scale*.85);slow=0;size()}}else{slow=0;if(m<18.5&&scale<1&&++bom>5){bom=0;scale=Math.min(1,scale*1.08);size()}}}}});
   R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();api.onLost?.()});
   return api}
