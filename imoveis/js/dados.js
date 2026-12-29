@@ -6,7 +6,7 @@ export const novo = () => ({
   v: 2, id: uid(), slug: '', criado: Date.now(), atualizado: Date.now(), title: { pt: '', en: '' }, desc: { pt: '', en: '' }, destaques: { pt: [], en: [] },
   place: '', district: '', address: '', mostrarMorada: false, lat: null, lng: null, kind: 'house', beds: '', level: null, floors: 1, front: null,
   price: null, areaUtil: null, areaBruta: null, areaExt: null, baths: null, balconies: 0, terraces: 0, garage: 0, pool: false, garden: false, lift: false, ac: false, year: null, state: '', energy: '',
-  divisoes: [], fotos: [], capa: null, video: '', certificado: '', planta: null, modelo: null, marca: null, consultor: null, linguas: ['pt', 'en'], perto: [], sugestoes: [],
+  divisoes: [], fotos: [], capa: null, video: '', certificado: '', planta: null, modelo: null, marca: null, consultor: null, linguas: ['pt', 'en'], perto: [], credito: false, sugestoes: [],
 });
 // Página antiga: um único rascunho em localStorage, com fotografias embutidas e a frente em oitavos de volta.
 export function converter(a) {

@@ -43,7 +43,7 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
 
   const casa = new THREE.Group(), teto = new THREE.Group(), guia = new THREE.Group(), pav = []; cena.add(casa, guia); casa.add(teto);
   const mat = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: .88, ...o });
-  const M = { parede: mat(PELE), teto: mat('#f7f5f0'), caix: mat(CAIXILHO, { roughness: .45, metalness: .5 }), porta: mat('#e6dfd2', { roughness: .55 }), pedra: mat('#d3cbbd'), latao: mat('#b69a68', { metalness: .85, roughness: .3 }), chao: mat('#d9d2c4', { roughness: 1 }),
+  const M = { parede: mat(PELE), teto: mat('#f7f5f0', { emissive: '#f7f5f0', emissiveIntensity: 0 }), caix: mat(CAIXILHO, { roughness: .45, metalness: .5 }), porta: mat('#e6dfd2', { roughness: .55 }), pedra: mat('#d3cbbd'), latao: mat('#b69a68', { metalness: .85, roughness: .3 }), chao: mat('#d9d2c4', { roughness: 1 }),
     vidro: new THREE.MeshPhysicalMaterial({ color: '#dfeae8', roughness: .04, metalness: 0, transparent: true, opacity: .2, envMapIntensity: 1.6, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
     agua: new THREE.MeshPhysicalMaterial({ color: '#5fa3a6', roughness: .06, transparent: true, opacity: .85, envMapIntensity: 1.3 }) };
   const aniso = Math.min(8, R.capabilities.getMaxAnisotropy()), tx = {}, cubo = new THREE.BoxGeometry(1, 1, 1);
@@ -119,12 +119,13 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
 
   // Céu genérico: dá profundidade às janelas sem inventar a vista do imóvel.
   const abobada = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, map: gradiente([[0, '#7fa6c4'], [.3, '#b9d0dd'], [.47, '#eef1ec'], [.5, '#f3efe4'], [1, '#ece6db']]) })); abobada.renderOrder = -1; abobada.onBeforeRender = (_r, _c, c) => { abobada.position.copy(c.position); abobada.updateMatrixWorld(); abobada.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse, abobada.matrixWorld); }; abobada.frustumCulled = false; cena.add(abobada);
-  const fundoDia = new THREE.Color('#ece6db'), fundoTarde = new THREE.Color('#e4c9a8'), fundoNoite = new THREE.Color('#2a3231'), branco = new THREE.Color('#fff'); cena.background = new THREE.Color(); cena.fog = new THREE.Fog('#fff', raio * 5, raio * 13);
+  const fundoDia = new THREE.Color('#e9ebe4'), fundoTarde = new THREE.Color('#e4c9a8'), fundoNoite = new THREE.Color('#2a3231'), branco = new THREE.Color('#fff'); cena.background = new THREE.Color(); cena.fog = new THREE.Fog('#fff', raio * 5, raio * 13);
   let solAt = { az: rumo == null ? 215 : (rumo + 215) % 360, el: 38 };
   function sol(p, percurso) {
-    if (p) solAt = p; const k = Math.max(0, Math.min(1, (solAt.el + 2) / 32));
+    if (p) solAt = p; const k = Math.max(0, Math.min(1, (solAt.el + 2) / 32)), dia = Math.max(0, Math.min(1, k * 2.4 - .5));
     luz.position.copy(noMundo(solAt.az, Math.max(solAt.el, 1), raio * 4 + 20)); luz.target.position.set(cx, 0, cz); luz.intensity = solAt.el > 0 ? 1 + 3.1 * k : 0; luz.color.set('#ffb87a').lerp(new THREE.Color('#fff3e0'), Math.min(1, k * 1.25));
-    cena.environmentIntensity = .16 + .42 * k; ceu.intensity = .12 + .3 * k; cena.background.copy(fundoNoite).lerp(fundoTarde, Math.min(1, k * 3.2)).lerp(fundoDia, Math.max(0, k * 1.6 - .6)); cena.fog.color.copy(cena.background); abobada.material.color.copy(cena.background).lerp(branco, Math.max(0, k * 1.6 - .6)); M.chao.color.set('#d9d2c4').lerp(cena.background, .35);
+    cena.environmentIntensity = .16 + .42 * k; ceu.intensity = .12 + .3 * k; cena.background.copy(fundoNoite).lerp(fundoTarde, Math.min(1, k * 3.2)).lerp(fundoDia, dia); cena.fog.color.copy(cena.background); abobada.material.color.copy(cena.background).lerp(branco, dia).multiplyScalar(1 + .55 * dia); M.chao.color.set('#ebe5d8').lerp(cena.background, .3); M.chao.emissive.copy(M.chao.color).multiplyScalar(.22 * k);
+    M.teto.emissiveIntensity = dentroDe(modo) ? .3 * k : 0; teto.traverse(o => { if (o.isMesh) o.castShadow = o.material !== invis || !!guia.userData.ligado; }); // na maquete a cobertura escondida só faz sombra quando se está a ver o sol
     if (percurso) { for (const a of [...arcos.children]) { a.geometry.dispose(); arcos.remove(a); } for (const { pontos, cor, forte } of percurso) { if (pontos.length < 3) continue; const c = new THREE.CatmullRomCurve3(pontos.map(q => noMundo(q.az, q.el, raio * 1.55))); arcos.add(new THREE.Mesh(new THREE.TubeGeometry(c, 60, raio * (forte ? .0045 : .0022), 6), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false }))); } }
     guia.visible = !!(guia.userData.ligado && rumo != null && modo !== 'andar' && modo !== 'interior'); bola.position.copy(noMundo(solAt.az, solAt.el, raio * 1.55)); bola.visible = solAt.el > 0; sujo = true;
   }
@@ -161,7 +162,7 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
   function passar(id) {
     const pose = poseDivisao(id), m = pose.div && P.ABERTO.has(plano.divisoes.find(q => q.id === id)?.tipo) ? 'varanda' : 'andar', v = dentroDe(modo) && divAt && divAt !== id && porta(divAt, id);
     if (!v || calmo()) return ir(pose, m);
-    modo = m; lente(m); destino = null; const p0 = cam.position.clone(), L = [p0.distanceTo(v), v.distanceTo(pose.pos)], T0 = L[0] + L[1], ms = Math.min(3200, 900 + T0 * 330), t0 = performance.now(), i = olhar.y, ip = olhar.p;
+    modo = m; lente(m); sol(); destino = null; const p0 = cam.position.clone(), L = [p0.distanceTo(v), v.distanceTo(pose.pos)], T0 = L[0] + L[1], ms = Math.min(3200, 900 + T0 * 330), t0 = performance.now(), i = olhar.y, ip = olhar.p;
     const giro = (a, b, k) => a + (((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * k, guarda = { ...olhar }; apontar(p0, v); const y1 = olhar.y; apontar(pose.pos, pose.alvo); const y2 = olhar.y, p2 = olhar.p; olhar = guarda;
     anim = t => { const k = Math.min(1, (t - t0) / ms), q = suave(k) * T0; cam.position.copy(q < L[0] ? p0.clone().lerp(v, q / (L[0] || 1)) : v.clone().lerp(pose.pos, (q - L[0]) / (L[1] || 1))); const g = Math.min(1, k / .35), g2 = Math.max(0, (k - .5) / .5); olhar.y = k < .5 ? giro(i, y1, suave(g)) : giro(y1, y2, suave(g2)); olhar.p = ip + (p2 - ip) * suave(k); aplicarOlhar(); if (k === 1) anim = null; };
     sujo = true;
@@ -181,9 +182,9 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
   let toque = null, destino = null; const teclas = new Set(), tela = R.domElement, ray = new THREE.Raycaster();
   const ev = [];
   const on = (a, t, f, o) => { a.addEventListener(t, f, o); ev.push(() => a.removeEventListener(t, f, o)); };
-  on(tela, 'pointerdown', e => { filme = null; if (anim && dentroDe(modo)) anim = null; if (modo === 'cinema') modo = 'exterior'; if (!dentroDe(modo)) return; toque = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; tela.setPointerCapture(e.pointerId); });
-  on(tela, 'pointermove', e => { if (!toque) return; const k = cam.fov / tela.clientHeight * Math.PI / 180; olhar.y += (e.clientX - toque.x) * k; olhar.p = Math.max(-1.1, Math.min(1.1, olhar.p + (e.clientY - toque.y) * k)); toque.x = e.clientX; toque.y = e.clientY; aplicarOlhar(); });
-  on(tela, 'pointerup', e => { if (toque && Math.hypot(e.clientX - toque.x0, e.clientY - toque.y0) < 6) { const b = tela.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const i = ray.intersectObjects(mob.liga && mob.grupo ? [casa, mob.grupo] : [casa], true).filter(i => i.object.material !== invis && i.object.material !== M.vidro && i.object.material !== M.contacto)[0]; if (i && pav.includes(i.object)) { destino = i.point; modo = 'andar'; sujo = true; } } toque = null; });
+  on(tela, 'pointerdown', e => { filme = null; if (anim && dentroDe(modo)) anim = null; if (modo === 'cinema') modo = 'exterior'; if (!dentroDe(modo) && !nomes) return; toque = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY }; if (dentroDe(modo)) tela.setPointerCapture(e.pointerId); });
+  on(tela, 'pointermove', e => { if (!toque || !dentroDe(modo)) return; const k = cam.fov / tela.clientHeight * Math.PI / 180; olhar.y += (e.clientX - toque.x) * k; olhar.p = Math.max(-1.1, Math.min(1.1, olhar.p + (e.clientY - toque.y) * k)); toque.x = e.clientX; toque.y = e.clientY; aplicarOlhar(); });
+  on(tela, 'pointerup', e => { if (toque && Math.hypot(e.clientX - toque.x0, e.clientY - toque.y0) < 6) { const b = tela.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - b.left) / b.width * 2 - 1, 1 - (e.clientY - b.top) / b.height * 2), cam); const i = ray.intersectObjects(mob.liga && mob.grupo ? [casa, mob.grupo] : [casa], true).filter(i => i.object.material !== invis && i.object.material !== M.vidro && i.object.material !== M.contacto)[0]; if (!dentroDe(modo)) { const q = (modo === 'semteto' || modo === 'topo') && i && plano.divisoes.find(q => P.dentro([i.point.x, i.point.z], q.poligono)); if (q) aoEntrar?.(q.id); } else if (i && pav.includes(i.object)) { destino = i.point; modo = 'andar'; sujo = true; } } toque = null; });
   on(tela, 'pointercancel', () => toque = null);
   on(tela, 'keydown', e => { const k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k) && dentroDe(modo)) { teclas.add(k); filme = null; destino = null; sujo = true; e.preventDefault(); } });
   on(tela, 'keyup', e => teclas.delete(e.key.toLowerCase())); on(tela, 'blur', () => teclas.clear());
@@ -193,10 +194,13 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
   const ro = new ResizeObserver(() => { const w = el.clientWidth, a = el.clientHeight; if (!w || !a) return; const antes = cam.aspect; R.setSize(w, a, false); fx?.setSize(w, a); cam.aspect = w / a; lente(modo); if (antes < 1 !== cam.aspect < 1 && VISTAS[modo] && !dentroDe(modo)) ir(VISTAS[modo](), modo, 0); sujo = true; }); ro.observe(el);
   let visivel = true; const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) sujo = true; }); io.observe(el);
   // Nomes das divisões na maquete: botões por cima da imagem, na posição de cada divisão.
-  const nomes = rotulo && real && !glb ? h('div', { class: 'rots' }) : null, marcas = !nomes ? [] : plano.divisoes.filter(q => q.tipo !== 'piscina').map(q => { const c = P.centro(q.poligono), [t, a] = rotulo(q.id), b = h('button', { onclick: () => aoEntrar?.(q.id) }, h('b', {}, t), a && h('span', {}, a)); nomes.append(b); return { b, p: new V3(c[0], P.ABERTO.has(q.tipo) ? .1 : .9, c[1]) }; });
+  const nomes = rotulo && real && !glb ? h('div', { class: 'rots' }) : null, marcas = !nomes ? [] : plano.divisoes.filter(q => q.tipo !== 'piscina').sort((a, b) => P.area(b.poligono) - P.area(a.poligono)).map(q => { const c = P.centro(q.poligono), [t, a] = rotulo(q.id), b = h('button', { onclick: () => aoEntrar?.(q.id) }, h('b', {}, t), a && h('span', {}, a)); nomes.append(b); return { b, p: new V3(c[0], P.ABERTO.has(q.tipo) ? .1 : .9, c[1]) }; });
   let divAt = null; const pv = new V3();
   function seguir() {
-    if (nomes) { const v = !filme && !anim && (modo === 'semteto' || modo === 'topo'); nomes.hidden = !v; if (v) for (const { b, p } of marcas) { pv.copy(p).project(cam); b.style.transform = `translate(-50%,-50%) translate(${((pv.x + 1) / 2 * el.clientWidth).toFixed(1)}px,${((1 - pv.y) / 2 * el.clientHeight).toFixed(1)}px)`; } }
+    if (nomes) { const v = !filme && !anim && (modo === 'semteto' || modo === 'topo'); nomes.hidden = !v; if (v) { const vistos = [], choca = r => vistos.some(q => r[0] < q[2] && r[2] > q[0] && r[1] < q[3] && r[3] > q[1]);
+      for (const { b, p } of marcas) { // as maiores primeiro; onde não cabem, perdem a área e depois o nome
+        pv.copy(p).project(cam); const x = (pv.x + 1) / 2 * el.clientWidth, y = (1 - pv.y) / 2 * el.clientHeight, cx = () => { const w = b.offsetWidth / 2, a = b.offsetHeight / 2; return [x - w, y - a, x + w, y + a]; }; b.className = ''; let r = cx(); if (choca(r)) { b.className = 'curto'; r = cx(); } b.style.visibility = choca(r) ? 'hidden' : ''; if (!b.style.visibility) vistos.push(r);
+        b.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; } } }
     const q = dentroDe(modo) && real && !glb ? plano.divisoes.find(q => P.dentro([cam.position.x, cam.position.z], q.poligono))?.id ?? divAt : null; if (q !== divAt) { divAt = q; aoMudarDivisao?.(q); }
   }
   // Sombra de proximidade nos cantos e debaixo dos móveis. Só em computador: custa demasiado num telemóvel.

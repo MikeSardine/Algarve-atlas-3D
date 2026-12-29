@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { simular } from '../js/credito.js';
+import { tempos, linguas } from '../js/dados.js';
 import { TEXTOS } from '../js/textos.js';
 
 test('prestação constante e totais', () => {
@@ -16,4 +17,8 @@ test('taxa zero, entrada acima do preço e valores por preencher', () => {
 test('todas as línguas têm os mesmos textos', () => {
   const chaves = (o, p = '') => Object.entries(o).flatMap(([k, v]) => v && typeof v === 'object' && !Array.isArray(v) ? chaves(v, p + k + '.') : [`${p}${k}:${Array.isArray(v) ? v.length : typeof v}`]).sort();
   for (const l of Object.keys(TEXTOS)) assert.deepEqual(chaves(TEXTOS[l]), chaves(TEXTOS.pt), l);
+});
+test('tempos estimados e línguas da página', () => {
+  assert.deepEqual(tempos(0.6), { pe: 10, carro: 1 }); assert.ok(tempos(50).carro > 50 && tempos(50).carro < 70); // Ferragudo ao aeroporto de Faro
+  assert.deepEqual(linguas({ linguas: ['pt', 'en'], title: { pt: 'a', fr: 'b' } }), ['pt', 'en', 'fr']);
 });

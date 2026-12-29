@@ -29,10 +29,13 @@ Os rascunhos ficam no IndexedDB do browser do agente. Não são publicados nem p
 - `js/pagina.js`: página do comprador. `js/estudio.js`: os cinco passos.
 - `js/mobilar.js` decide onde fica cada móvel a partir da planta (sem DOM, com testes) e `js/mobilia.js` constrói as peças. São uma sugestão ilustrativa e a página di-lo. Modelos e texturas em `modelos/` são da Poly Haven (CC0): ceramic_vase_01, modern_arm_chair_01, modern_ceiling_lamp_01, modern_coffee_table_01, potted_plant_01, 02 e 04, wooden_bowl_01, outdoor_table_chair_set_01, rough_linen, oak_veneer_01, marble_01. Vieram de cópias no GitHub, simplificados e comprimidos.
 - O separador "Sala realista" aparece com `"sala": true` no `imovel.json` e abre a pasta `../sala/`.
+- `js/mapa3d.js`: mapa 3D da zona (MapLibre e OpenFreeMap, sem chave), com relevo e edifícios de dados abertos. Se não abrir, a página mostra o mapa plano. Os tempos são estimados pela distância (`tempos` em `js/dados.js`).
+- `js/credito.js`: simulador de crédito para o comprador. Só aparece com `"credito": true`. É indicativo e não inclui impostos.
+- Línguas: português e inglês sempre; espanhol e francês quando a ficha tem o título nessa língua. O teste confirma que as quatro têm os mesmos textos.
 - `js/planta.js` e `js/solar.js`: geometria e posição do sol, sem DOM. `js/modelo3d.js`: a cena 3D, substituível (`vista`, `sol`, `destruir`).
 - `js/fotos.js`, `js/importar.js`, `js/planta-detetar.js`: análise feita no próprio browser, sem IA.
-- `vendor/`: three.js 0.188, Leaflet, PDF.js e fflate alojados aqui, para a página não depender de servidores de terceiros.
+- `vendor/`: three.js 0.188 e o seu sombreado de proximidade (`ao.js`), MapLibre GL, Leaflet, qrcode-generator, PDF.js e fflate alojados aqui, para a página não depender de servidores de terceiros.
 
 Testes: `npm test` nesta pasta. Para ver localmente: `python3 -m http.server` e abrir a pasta no browser.
 
-Mapas e moradas usam o OpenStreetMap (blocos, Nominatim e Overpass), que tem limites de utilização. Com muito tráfego, trocar por um fornecedor pago.
+O mapa 3D usa o OpenFreeMap e o relevo da Tilezen, sem garantia de serviço. Mapas planos e moradas usam o OpenStreetMap (blocos, Nominatim e Overpass), que tem limites de utilização. Com muito tráfego, trocar por um fornecedor pago.

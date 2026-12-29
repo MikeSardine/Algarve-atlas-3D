@@ -8,8 +8,8 @@ import * as P from './planta.js';
 import { abrirFoto, abrirTodas } from './galeria.js';
 import { criarSol, estado, agora, percurso } from './sol-ui.js';
 
-let D, L = 'pt', T, solUI, palco, plano, mapa3d;
-const CRED = { parte: 20, anos: 30, taxa: 3.5, cenarios: [] };
+let D, L = 'pt', T, solUI, palco, plano, mapa3d, aoSimular;
+const CRED = { parte: 20, anos: 30, taxa: 3.5, cenarios: [], pedido: null };
 const nome = v => v?.id === '' ? T.tipos.outro : v ? nomeDivisao(v, D.divisoes, L) : '';
 const div = id => D.divisoes.find(v => v.id === id);
 const tr = o => o?.[L] || o?.pt || '';
@@ -147,16 +147,17 @@ function secLocal() {
 }
 
 function secCredito() {
-  const saida = h('div', { class: 'cred-r', 'aria-live': 'polite' }), comp = h('div'), oe = h('output'), oa = h('output'), e0 = v => euros(v, L);
+  const saida = h('div', { class: 'cred-r', 'aria-live': 'polite' }), comp = h('div'), sobe = h('dl', { class: 'sobe' }), oe = h('output'), oa = h('output'), e0 = v => euros(v, L);
   const calc = c => simular({ preco: D.price, entrada: D.price * c.parte / 100, anos: c.anos, taxa: c.taxa }), pc = v => num(v, L, 2) + ' %';
   const faixa = (k, min, max, step, o, t) => h('label', {}, h('span', {}, t), o, h('input', { type: 'range', min, max, step, value: String(CRED[k]), 'aria-label': t, oninput: e => { CRED[k] = +e.target.value; pinta(); } }));
   const taxa = h('input', { type: 'number', min: 0, max: 20, step: .05, inputmode: 'decimal', value: String(CRED.taxa), oninput: e => { const v = e.target.valueAsNumber; if (v >= 0 && v <= 20) { CRED.taxa = v; pinta(); } } });
   function pinta() {
     const r = calc(CRED); oe.textContent = `${e0(D.price * CRED.parte / 100)} (${CRED.parte}%)`; oa.textContent = T.credAnos(CRED.anos);
-    saida.replaceChildren(h('p', {}, T.credMes), h('strong', {}, e0(r.mensal)), h('dl', { class: 'fic' }, [[T.credMont, r.montante], [T.credJuros, r.juros], [T.credTotal, r.total]].map(([a, b]) => [h('dt', {}, a), h('dd', {}, e0(b))])), h('button', { class: 'bt', onclick: () => { if (CRED.cenarios.length > 2) return aviso(T.credMax); CRED.cenarios.push({ parte: CRED.parte, anos: CRED.anos, taxa: CRED.taxa }); pinta(); } }, T.credGuardar));
+    saida.replaceChildren(h('p', {}, T.credMes), h('strong', {}, e0(r.mensal)), h('dl', { class: 'fic' }, [[T.credMont, r.montante], [T.credJuros, r.juros], [T.credTotal, r.total]].map(([a, b]) => [h('dt', {}, a), h('dd', {}, e0(b))])), h('button', { class: 'bt', onclick: () => { if (CRED.cenarios.length > 2) return aviso(T.credMax); CRED.cenarios.push({ parte: CRED.parte, anos: CRED.anos, taxa: CRED.taxa }); pinta(); } }, T.credGuardar), h('button', { class: 'lig', onclick: () => { CRED.pedido = { parte: CRED.parte, anos: CRED.anos, taxa: CRED.taxa }; aoSimular(); ir('contacto'); } }, T.credFalar));
+    sobe.replaceChildren(h('dt', {}, T.credSobe), ...[1, 2].map(n => h('dd', {}, h('span', {}, T.credMais(n)), h('b', {}, `${e0(calc({ ...CRED, taxa: CRED.taxa + n }).mensal)} ${T.credPorMes}`))));
     comp.replaceChildren(CRED.cenarios.length ? h('div', { class: 'cenarios' }, h('h3', {}, T.credComp), h('ul', {}, CRED.cenarios.map((c, i) => { const q = calc(c); return h('li', {}, h('strong', {}, e0(q.mensal)), h('span', {}, `${T.credEnt}: ${c.parte}%`), h('span', {}, `${T.credAnos(c.anos)}, ${pc(c.taxa)}`), h('span', {}, `${T.credJuros}: ${e0(q.juros)}`), h('button', { class: 'ib', 'aria-label': T.credTirar, onclick: () => { CRED.cenarios.splice(i, 1); pinta(); } }, icone('fechar'))); }))) : '');
   }
-  pinta(); return h('section', { class: 'credito', id: 'credito' }, h('h2', {}, T.credH), h('p', { style: 'margin-top:12px' }, T.credP), h('div', { class: 'dois' }, h('div', { class: 'cred-c' }, faixa('parte', 10, 90, 5, oe, T.credEnt), faixa('anos', 5, 40, 1, oa, T.credPrazo), h('label', {}, h('span', {}, T.credTaxa), taxa, h('small', { class: 'nota' }, T.credTaxaNota))), saida), comp, h('p', { class: 'nota', style: 'margin-top:28px;max-width:80ch' }, T.credAviso));
+  pinta(); return h('section', { class: 'credito', id: 'credito' }, h('h2', {}, T.credH), h('p', { style: 'margin-top:12px' }, T.credP), h('div', { class: 'dois' }, h('div', { class: 'cred-c' }, faixa('parte', 10, 90, 5, oe, T.credEnt), faixa('anos', 5, 40, 1, oa, T.credPrazo), h('label', {}, h('span', {}, T.credTaxa), taxa, h('small', { class: 'nota' }, T.credTaxaNota)), sobe), saida), comp, h('p', { class: 'nota', style: 'margin-top:28px;max-width:80ch' }, T.credAviso));
 }
 
 function secContacto() {
@@ -164,7 +165,9 @@ function secContacto() {
   const am = new Date(Date.now() + 864e5), min = new Date(am - am.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), sel = (id, o) => h('select', { id, onchange: escreve }, o.map(t => h('option', {}, t)));
   const quem = h('input', { id: 'v-nome', autocomplete: 'name', oninput: escreve }), dia = h('input', { id: 'v-dia', type: 'date', min, value: min, onchange: escreve }), per = sel('v-per', [T.visManha, T.visTarde, T.visFim]), como = sel('v-como', [T.visPres, T.visVideo]), campos = h('div', { class: 'visita' }, [[quem, T.visNome], [dia, T.visDia], [per, T.visHora], [como, T.visTipo]].map(([e, t]) => h('label', { for: e.id }, t, e)), h('p', { class: 'nota' }, T.visNota));
   const bts = [T.visSim, T.visNao].map((t, i) => h('button', { onclick: () => { campos.hidden = !!i; bts.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i))); escreve(); } }, t));
-  function escreve() { if (campos.hidden) { m.value = T.msg(...dados); return; } const d = dia.value ? new Date(dia.value + 'T12:00') : am; m.value = [T.msgBase(...dados), T.visLinha(new Intl.DateTimeFormat(L, { weekday: 'long', day: 'numeric', month: 'long' }).format(d), per.value, como.value), quem.value.trim() && T.visAssina(quem.value.trim())].filter(Boolean).join('\n'); }
+  const sim = () => { const c = CRED.pedido, r = c && D.price && simular({ preco: D.price, entrada: D.price * c.parte / 100, anos: c.anos, taxa: c.taxa }); return r && T.credLinha(euros(r.mensal, L), euros(D.price * c.parte / 100, L), T.credAnos(c.anos), num(c.taxa, L, 2) + '%'); };
+  aoSimular = escreve;
+  function escreve() { if (campos.hidden) { m.value = [T.msg(...dados), sim()].filter(Boolean).join('\n'); return; } const d = dia.value ? new Date(dia.value + 'T12:00') : am; m.value = [T.msgBase(...dados), T.visLinha(new Intl.DateTimeFormat(L, { weekday: 'long', day: 'numeric', month: 'long' }).format(d), per.value, como.value), sim(), quem.value.trim() && T.visAssina(quem.value.trim())].filter(Boolean).join('\n'); }
   const bc = h('button', { class: 'bt' + (tel || em ? '' : ' cheio'), onclick: async () => { await copiar(m.value); aviso(T.copiou); } }, T.copiar); bts[0].click();
   return h('section', { class: 'contacto', id: 'contacto' }, h('div', { class: 'dois' }, h('div', {}, h('h2', {}, T.visH), h('p', { style: 'margin-top:12px' }, T.conP), h('div', { class: 'pessoa' }, url(c.foto) && h('img', { src: url(c.foto), alt: '' }), h('div', {}, h('b', {}, c.nome || D.marca?.nome || ''), c.nome && D.marca?.nome && h('span', {}, D.marca.nome), tel && h('div', {}, h('a', { href: 'tel:+' + tel }, '+' + tel.replace(/^351(\d{3})(\d{3})(\d{3})$/, '351 $1 $2 $3')))))),
     h('div', {}, h('div', { class: 'filtros', role: 'group' }, bts), campos, h('label', { for: 'msg' }, T.msgRot), m, h('div', { class: 'acoes' }, tel && h('a', { class: 'bt cheio', target: '_blank', rel: 'noopener', href: '#', onclick: e => { e.currentTarget.href = `https://wa.me/${tel}?text=${encodeURIComponent(m.value)}`; } }, T.wa), em && h('a', { class: 'bt', href: '#', onclick: e => { e.currentTarget.href = `mailto:${em}?subject=${encodeURIComponent(tr(D.title))}&body=${encodeURIComponent(m.value)}`; } }, icone('correio'), T.mail), bc), !tel && !em && h('p', { class: 'nota', style: 'margin-top:16px' }, D.exemplo ? T.semContDemo : T.semCont))));
@@ -186,7 +189,7 @@ function desenharPagina() {
     h('main', { id: 'conteudo' }, h('section', { 'aria-label': T.descH, style: 'padding-block:0' }, h('dl', { class: 'dados' }, dados.map(([i, t, v]) => h('div', {}, icone(i), h('dt', {}, t), h('dd', {}, String(v)))))), palco.sec,
       (tx || hi.length || extra.length) ? h('section', { class: 'casa' }, h('div', {}, h('h2', {}, T.descH), hi.length ? h('ul', {}, hi.map(x => h('li', {}, x))) : ''), h('div', {}, tx && h('p', { class: 'corpo', lang: L !== 'pt' && !D.desc?.[L] ? 'pt' : null }, tx), L !== 'pt' && tx && !D.desc?.[L] && h('p', { class: 'nota' }, T.orig), extra.length ? h('p', { class: 'extra' }, extra.join('. ') + '.') : '', url(D.certificado) && h('p', { style: 'margin-top:14px' }, h('a', { href: url(D.certificado), target: '_blank', rel: 'noopener' }, T.certificado)))) : '',
       todas.length ? h('section', { class: 'galeria', id: 'galeria' }, h('div', { class: 'cab' }, h('h2', {}, T.galH), h('button', { class: 'bt', onclick: () => abrirTodas(gs, T, nome, legenda) }, T.todas(todas.length))), h('div', { class: 'mosaico' }, [f, ...todas.filter(x => x !== f)].filter(Boolean).slice(0, todas.length >= 5 ? 5 : 1).map(x => h('button', { 'aria-label': legenda(x), onclick: () => abrirFoto(todas, todas.indexOf(x), T, legenda) }, h('img', { src: x.src, alt: '', loading: 'lazy' }))))) : '',
-      plano ? secPlanta() : '', solUI.el, D.place ? secLocal() : '', D.price ? secCredito() : '', secContacto()),
+      plano ? secPlanta() : '', solUI.el, D.place ? secLocal() : '', D.price && D.credito ? secCredito() : '', secContacto()),
     h('footer', {}, h('strong', {}, M.nome || ''), M.ami && h('span', {}, `${T.ami} ${M.ami}`), M.assinatura && h('span', {}, M.assinatura), D.exemplo && h('span', {}, T.exemplo), D.creditos?.length ? h('details', {}, h('summary', {}, T.creditos), h('ul', {}, D.creditos.map(([a, q, u]) => h('li', {}, a + ': ', /^https:/.test(u) ? h('a', { href: u, rel: 'noopener', target: '_blank' }, q) : q)))) : ''), menu);
   new IntersectionObserver(([e]) => menu.classList.toggle('on', !e.isIntersecting), { rootMargin: '-35% 0px 0px' }).observe(chefe);
 }

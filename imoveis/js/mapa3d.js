@@ -8,7 +8,7 @@ let motor; const carregarMotor = () => motor ||= new Promise((ok, mau) => {
 
 export async function criar(el, { centro, exata, pontos, T, aoEscolher }) {
   const G = await carregarMotor(), c = [centro.lng, centro.lat], frente = { pitch: 62, bearing: -20 };
-  const m = new G.Map({ container: el, style: ESTILO, center: c, zoom: exata ? 16 : 14.6, ...frente, maxPitch: 75, cooperativeGestures: true, attributionControl: { compact: true },
+  const m = new G.Map({ container: el, style: ESTILO, center: c, zoom: exata ? 16 : 15, ...frente, maxPitch: 75, cooperativeGestures: true, attributionControl: { compact: true },
     locale: { 'CooperativeGesturesHandler.WindowsHelpText': T.gestoRodaW, 'CooperativeGesturesHandler.MacHelpText': T.gestoRodaM, 'CooperativeGesturesHandler.MobileHelpText': T.gestoMapa } });
   await new Promise((ok, mau) => { const t = setTimeout(() => mau(new Error('mapa sem resposta')), 20000); m.once('style.load', () => { clearTimeout(t); ok(); }); m.once('error', e => { if (!m.isStyleLoaded()) { clearTimeout(t); mau(e.error); } }); }).catch(e => { m.remove(); throw e; });
   m.addSource('relevo', { type: 'raster-dem', tiles: [RELEVO], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: '<a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen Joerd</a>' }); m.setTerrain({ source: 'relevo', exaggeration: 1.15 });
@@ -19,7 +19,7 @@ export async function criar(el, { centro, exata, pontos, T, aoEscolher }) {
   const ir = o => calmo() ? m.jumpTo(o) : m.easeTo({ duration: 1600, ...o });
   return {
     // Mostra as categorias pedidas e enquadra-as juntamente com o imóvel.
-    filtrar(cat) { const v = []; for (const k of marcas) { k.b.classList.remove('at'); if (!cat || k.p.cat === cat) { k.m.addTo(m); v.push(k.p); } else k.m.remove(); } if (cat && v.length) this.enquadrar(v.slice(0, 5)); else ir({ center: c, zoom: exata ? 16 : 14.6, ...frente }); },
+    filtrar(cat) { const v = []; for (const k of marcas) { k.b.classList.remove('at'); if (!cat || k.p.cat === cat) { k.m.addTo(m); v.push(k.p); } else k.m.remove(); } if (cat && v.length) this.enquadrar(v.slice(0, 5)); else ir({ center: c, zoom: exata ? 16 : 15, ...frente }); },
     enquadrar(ps) { const b = new G.LngLatBounds(c, c); for (const p of ps) b.extend([p.lng, p.lat]); const o = m.cameraForBounds(b, { padding: { top: 90, bottom: 50, left: 60, right: 60 }, maxZoom: 16, bearing: m.getBearing() }); if (o) ir({ ...o, zoom: o.zoom - .3, pitch: 50 }); },
     escolher(p) { for (const k of marcas) k.b.classList.toggle('at', k.p === p); this.enquadrar([p]); },
     inclinar(v) { ir({ pitch: v ? 62 : 0, bearing: v ? -20 : 0 }); }, girar() { ir({ bearing: m.getBearing() + 60 }); }, zoom(n) { ir({ zoom: m.getZoom() + n, duration: 500 }); },
