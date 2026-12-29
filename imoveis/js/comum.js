@@ -35,6 +35,7 @@ const TRACOS = {
   energia: 'M13 3 6 13h5l-1 8 7-11h-5z',
   euro: 'M17 7a6 6 0 1 0 0 10M5 10.5h8M5 13.5h7',
   partilhar: 'M12 15V4M8 7.5 12 3.5l4 4M6 12v7h12v-7',
+  qr: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500H14zM17.500 17.500H20V20h-2.500zM14 20v-.500M20 14v.500',
   fechar: 'M5 5l14 14M19 5 5 19', esq: 'M15 5l-7 7 7 7', dir: 'M9 5l7 7-7 7',
   sol: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
   pino: 'M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11zM12 12.3a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6z',
@@ -49,8 +50,9 @@ const TRACOS = {
 };
 export const icone = n => s('svg', { viewBox: '0 0 24 24', class: 'ic', 'aria-hidden': 'true' }, s('path', { d: TRACOS[n] }));
 
-export const euros = (n, l = 'pt') => new Intl.NumberFormat(l === 'pt' ? 'pt-PT' : 'en-GB', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }).format(n);
-export const num = (n, l = 'pt', d = 0) => new Intl.NumberFormat(l === 'pt' ? 'pt-PT' : 'en-GB', { maximumFractionDigits: d }).format(n);
+const LOCAL = { pt: 'pt-PT', en: 'en-GB', es: 'es-ES', fr: 'fr-FR' };
+export const euros = (n, l = 'pt') => new Intl.NumberFormat(LOCAL[l] || l, { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, useGrouping: 'always' }).format(n);
+export const num = (n, l = 'pt', d = 0) => new Intl.NumberFormat(LOCAL[l] || l, { maximumFractionDigits: d }).format(n);
 
 // Devolve o número internacional só com algarismos, ou '' quando não dá para confiar nele.
 export function telefone(v) {

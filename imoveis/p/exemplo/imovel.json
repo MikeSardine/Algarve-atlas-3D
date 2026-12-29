@@ -5,11 +5,15 @@
  "slug": "exemplo",
  "title": {
   "pt": "Casa sobre a água",
-  "en": "House above the water"
+  "en": "House above the water",
+  "es": "Casa sobre el agua",
+  "fr": "Maison au-dessus de l’eau"
  },
  "desc": {
   "pt": "A sala abre toda a largura para o terraço e a água fica à frente, sem nada a separar o sofá da paisagem.\n\nA cozinha partilha o mesmo espaço, com bancada escura e móveis brancos até ao teto. Os dois quartos ficam do outro lado do corredor, afastados da zona de estar, e o maior tem saída direta para o terraço.",
-  "en": "The living room opens across its full width to the terrace, with the water right in front and nothing between the sofa and the landscape.\n\nThe kitchen shares the same space, with a dark worktop and white units up to the ceiling. The two bedrooms sit across the hallway, away from the living area, and the larger one opens straight onto the terrace."
+  "en": "The living room opens across its full width to the terrace, with the water right in front and nothing between the sofa and the landscape.\n\nThe kitchen shares the same space, with a dark worktop and white units up to the ceiling. The two bedrooms sit across the hallway, away from the living area, and the larger one opens straight onto the terrace.",
+  "es": "El salón se abre a todo lo ancho hacia la terraza y el agua queda delante, sin nada que separe el sofá del paisaje.\n\nLa cocina comparte el mismo espacio, con encimera oscura y muebles blancos hasta el techo. Los dos dormitorios están al otro lado del pasillo, apartados de la zona de estar, y el mayor tiene salida directa a la terraza.",
+  "fr": "Le séjour s’ouvre sur toute sa largeur vers la terrasse, avec l’eau juste devant et rien entre le canapé et le paysage.\n\nLa cuisine partage le même espace, avec un plan de travail sombre et des meubles blancs jusqu’au plafond. Les deux chambres se trouvent de l’autre côté du couloir, à l’écart du séjour, et la plus grande donne directement sur la terrasse."
  },
  "destaques": {
   "pt": [
@@ -21,12 +25,22 @@
    "Terrace along the full width of the house",
    "Living room and kitchen in one space",
    "Everything on one level, without steps"
+  ],
+  "es": [
+   "Terraza a todo lo ancho de la casa",
+   "Salón y cocina en un solo espacio",
+   "Todo en la misma planta, sin escalones"
+  ],
+  "fr": [
+   "Terrasse sur toute la largeur de la maison",
+   "Séjour et cuisine dans un même espace",
+   "Tout de plain-pied, sans marches"
   ]
  },
- "place": "Serra",
- "district": "Santarém",
- "lat": 39.6,
- "lng": -8.29,
+ "place": "Ferragudo",
+ "district": "Faro",
+ "lat": 37.125,
+ "lng": -8.52,
  "kind": "house",
  "beds": "T2",
  "floors": 1,
@@ -143,7 +157,9 @@
    "pano": true,
    "nota": {
     "pt": "Imagem 360º de exemplo, captada noutro espaço.",
-    "en": "Sample 360º image, taken in a different place."
+    "en": "Sample 360º image, taken in a different place.",
+    "es": "Imagen 360º de ejemplo, tomada en otro lugar.",
+    "fr": "Image 360º d’exemple, prise dans un autre lieu."
    }
   }
  ],
@@ -341,7 +357,8 @@
  },
  "marca": {
   "nome": "Imobiliária Exemplo",
-  "ami": "00000"
+  "ami": "00000",
+  "assinatura": "Apresentação criada pela MakeIt"
  },
  "consultor": {
   "nome": "Consultor de exemplo",
@@ -350,7 +367,9 @@
  },
  "linguas": [
   "pt",
-  "en"
+  "en",
+  "es",
+  "fr"
  ],
  "perto": [
   {

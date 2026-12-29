@@ -57,3 +57,7 @@ export async function carregar(q = new URLSearchParams(location.search), fixo = 
   const base = v => typeof v === 'string' ? (v.startsWith('./') ? `p/${slug}/${v.slice(2)}` : v) : Array.isArray(v) ? v.map(base) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, base(x)])) : v;
   return { ...novo(), ...base(await r.json()), modo: 'publicado' };
 }
+// Tempos estimados a partir da linha reta: caminho 1,3 vezes mais longo, 4,8 km/h a pé, 35 a 80 km/h de carro. Devolve minutos.
+export const tempos = km => { const d = km * 1.3; return { pe: Math.max(1, Math.round(d / 4.8 * 60)), carro: Math.max(1, Math.round((Math.min(d, 5) / 35 + Math.max(0, Math.min(d, 20) - 5) / 55 + Math.max(0, d - 20) / 80) * 60)) }; };
+export const linguas = d => ['pt', 'en', 'es', 'fr'].filter(l => l === 'pt' || (d.linguas || []).includes(l) || d.title?.[l]);
+export const CATEGORIAS = ['praia', 'restaurante', 'supermercado', 'escola', 'universidade', 'hospital', 'farmacia', 'transporte', 'comercio', 'golfe', 'marina', 'aeroporto', 'estrada', 'outro'];

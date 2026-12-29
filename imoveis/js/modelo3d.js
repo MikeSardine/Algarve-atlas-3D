@@ -1,7 +1,7 @@
 // Visualizador 3D. Carregado só quando é preciso. criar() rejeita se não houver WebGL, e a página mostra uma fotografia.
 import * as THREE from '../vendor/three.js';
 import * as P from './planta.js';
-import { calmo } from './comum.js';
+import { calmo, h } from './comum.js';
 import { mobilar, livrePara } from './mobilar.js';
 
 const V3 = THREE.Vector3, PELE = '#f4f1ea', CAIXILHO = '#2b2e2c';
@@ -29,7 +29,7 @@ function textura(tipo, aniso) {
 }
 function gradiente(paragens) { const c = document.createElement('canvas'); c.width = 1; c.height = 64; const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 64); paragens.forEach(([p, k]) => l.addColorStop(p, k)); g.fillStyle = l; g.fillRect(0, 0, 1, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
-export async function criar(el, d, { planta, textos, aoFalhar } = {}) {
+export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar, aoMudarDivisao } = {}) {
   const real = !!planta, plano = planta || P.volume(d), pisos = plano.pisos || 1, pd = plano.pd || 2.7, movel = matchMedia('(pointer:coarse)').matches;
   const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   let razao = Math.min(devicePixelRatio, movel ? 1.75 : 2), vivo = true, sujo = true, anim = null, filme = null, modo = 'exterior', raf = 0;
@@ -117,12 +117,14 @@ export async function criar(el, d, { planta, textos, aoFalhar } = {}) {
   if (rumo != null) { const rr = raio * 1.55, anel = new THREE.Mesh(new THREE.RingGeometry(rr, rr + raio * .012, 96), new THREE.MeshBasicMaterial({ color: '#8d7a55', transparent: true, opacity: .8 })); anel.rotation.x = -Math.PI / 2; anel.position.set(cx, -.1, cz); guia.add(anel);
     textos.pontos.forEach((t, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '500 92px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = i ? '#6d6450' : '#183c35'; g.fillText(t, 64, 68); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), toneMapped: false })); s.scale.setScalar(raio * .26); s.position.copy(noMundo(i * 90, 0, rr + raio * .2)).setY(.5); guia.add(s); }); }
 
-  const fundoDia = new THREE.Color('#ece6db'), fundoTarde = new THREE.Color('#e4c9a8'), fundoNoite = new THREE.Color('#2a3231'); cena.background = new THREE.Color(); cena.fog = new THREE.Fog('#fff', raio * 5, raio * 13);
+  // Céu genérico: dá profundidade às janelas sem inventar a vista do imóvel.
+  const abobada = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, map: gradiente([[0, '#7fa6c4'], [.3, '#b9d0dd'], [.47, '#eef1ec'], [.5, '#f3efe4'], [1, '#ece6db']]) })); abobada.renderOrder = -1; abobada.onBeforeRender = (_r, _c, c) => { abobada.position.copy(c.position); abobada.updateMatrixWorld(); abobada.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse, abobada.matrixWorld); }; abobada.frustumCulled = false; cena.add(abobada);
+  const fundoDia = new THREE.Color('#ece6db'), fundoTarde = new THREE.Color('#e4c9a8'), fundoNoite = new THREE.Color('#2a3231'), branco = new THREE.Color('#fff'); cena.background = new THREE.Color(); cena.fog = new THREE.Fog('#fff', raio * 5, raio * 13);
   let solAt = { az: rumo == null ? 215 : (rumo + 215) % 360, el: 38 };
   function sol(p, percurso) {
     if (p) solAt = p; const k = Math.max(0, Math.min(1, (solAt.el + 2) / 32));
     luz.position.copy(noMundo(solAt.az, Math.max(solAt.el, 1), raio * 4 + 20)); luz.target.position.set(cx, 0, cz); luz.intensity = solAt.el > 0 ? 1 + 3.1 * k : 0; luz.color.set('#ffb87a').lerp(new THREE.Color('#fff3e0'), Math.min(1, k * 1.25));
-    cena.environmentIntensity = .16 + .42 * k; ceu.intensity = .12 + .3 * k; cena.background.copy(fundoNoite).lerp(fundoTarde, Math.min(1, k * 3.2)).lerp(fundoDia, Math.max(0, k * 1.6 - .6)); cena.fog.color.copy(cena.background); M.chao.color.set('#d9d2c4').lerp(cena.background, .35);
+    cena.environmentIntensity = .16 + .42 * k; ceu.intensity = .12 + .3 * k; cena.background.copy(fundoNoite).lerp(fundoTarde, Math.min(1, k * 3.2)).lerp(fundoDia, Math.max(0, k * 1.6 - .6)); cena.fog.color.copy(cena.background); abobada.material.color.copy(cena.background).lerp(branco, Math.max(0, k * 1.6 - .6)); M.chao.color.set('#d9d2c4').lerp(cena.background, .35);
     if (percurso) { for (const a of [...arcos.children]) { a.geometry.dispose(); arcos.remove(a); } for (const { pontos, cor, forte } of percurso) { if (pontos.length < 3) continue; const c = new THREE.CatmullRomCurve3(pontos.map(q => noMundo(q.az, q.el, raio * 1.55))); arcos.add(new THREE.Mesh(new THREE.TubeGeometry(c, 60, raio * (forte ? .0045 : .0022), 6), new THREE.MeshBasicMaterial({ color: cor, toneMapped: false }))); } }
     guia.visible = !!(guia.userData.ligado && rumo != null && modo !== 'andar' && modo !== 'interior'); bola.position.copy(noMundo(solAt.az, solAt.el, raio * 1.55)); bola.visible = solAt.el > 0; sujo = true;
   }
@@ -154,6 +156,16 @@ export async function criar(el, d, { planta, textos, aoFalhar } = {}) {
     else { const p0 = cam.position.clone(), a0 = livre ? cam.position.clone().add(cam.getWorldDirection(new V3()).multiplyScalar(3)) : orb.target.clone(), t0 = performance.now(); anim = t => { const k = suave(Math.min(1, (t - t0) / ms)), p = p0.clone().lerp(pose.pos, k), a = a0.clone().lerp(pose.alvo, k); cam.position.copy(p); if (livre) { apontar(p, a); aplicarOlhar(); } else { orb.target.copy(a); cam.lookAt(a); } if (k === 1) anim = null; }; }
     sujo = true;
   }
+  // De uma divisão para a do lado passa pela porta, em vez de atravessar a parede.
+  function porta(a, b) { for (const w of ps) if (w.divs.includes(a) && w.divs.includes(b)) { const v = w.vaos.filter(v => v.tipo !== 'janela').sort((x, y) => y.largura - x.largura)[0]; if (v) { const f = v.centro / w.comprimento; return new V3(w.a[0] + (w.b[0] - w.a[0]) * f, 1.6, w.a[1] + (w.b[1] - w.a[1]) * f); } } return null; }
+  function passar(id) {
+    const pose = poseDivisao(id), m = pose.div && P.ABERTO.has(plano.divisoes.find(q => q.id === id)?.tipo) ? 'varanda' : 'andar', v = dentroDe(modo) && divAt && divAt !== id && porta(divAt, id);
+    if (!v || calmo()) return ir(pose, m);
+    modo = m; lente(m); destino = null; const p0 = cam.position.clone(), L = [p0.distanceTo(v), v.distanceTo(pose.pos)], T0 = L[0] + L[1], ms = Math.min(3200, 900 + T0 * 330), t0 = performance.now(), i = olhar.y, ip = olhar.p;
+    const giro = (a, b, k) => a + (((b - a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI) * k, guarda = { ...olhar }; apontar(p0, v); const y1 = olhar.y; apontar(pose.pos, pose.alvo); const y2 = olhar.y, p2 = olhar.p; olhar = guarda;
+    anim = t => { const k = Math.min(1, (t - t0) / ms), q = suave(k) * T0; cam.position.copy(q < L[0] ? p0.clone().lerp(v, q / (L[0] || 1)) : v.clone().lerp(pose.pos, (q - L[0]) / (L[1] || 1))); const g = Math.min(1, k / .35), g2 = Math.max(0, (k - .5) / .5); olhar.y = k < .5 ? giro(i, y1, suave(g)) : giro(y1, y2, suave(g2)); olhar.p = ip + (p2 - ip) * suave(k); aplicarOlhar(); if (k === 1) anim = null; };
+    sujo = true;
+  }
   const VISTAS = { exterior: () => orbita(frente - 32, 13, raio * 3.3), aerea: () => orbita(frente - 28, 48, raio * 3.9), semteto: () => orbita(frente - 18, 56, raio * 3.3, 0), topo: () => orbita((rumo || 0) + 180, 89.5, raio * 3.4, 0), interior: () => poseDivisao(), varanda: () => poseDivisao(plano.divisoes.find(q => q.tipo === 'terraco' || q.tipo === 'varanda')?.id), andar: () => poseDivisao() };
   const vistas = glb ? ['exterior', 'aerea', 'cinema'] : !real ? ['exterior', 'aerea', 'cinema'] : ['exterior', 'aerea', 'semteto', 'topo', 'interior', plano.divisoes.some(q => q.tipo === 'terraco' || q.tipo === 'varanda') && 'varanda', 'andar', 'cinema'].filter(Boolean);
   function vista(n, ms) { filme = null; if (n === 'cinema') return iniciarFilme(); ir(VISTAS[n](), n, ms); }
@@ -178,18 +190,28 @@ export async function criar(el, d, { planta, textos, aoFalhar } = {}) {
   on(tela, 'webglcontextlost', e => { e.preventDefault(); destruir(); aoFalhar?.(); });
   orb.addEventListener('change', () => sujo = true); orb.addEventListener('start', () => { anim = filme = null; });
 
-  const ro = new ResizeObserver(() => { const w = el.clientWidth, a = el.clientHeight; if (!w || !a) return; const antes = cam.aspect; R.setSize(w, a, false); cam.aspect = w / a; lente(modo); if (antes < 1 !== cam.aspect < 1 && VISTAS[modo] && !dentroDe(modo)) ir(VISTAS[modo](), modo, 0); sujo = true; }); ro.observe(el);
+  const ro = new ResizeObserver(() => { const w = el.clientWidth, a = el.clientHeight; if (!w || !a) return; const antes = cam.aspect; R.setSize(w, a, false); fx?.setSize(w, a); cam.aspect = w / a; lente(modo); if (antes < 1 !== cam.aspect < 1 && VISTAS[modo] && !dentroDe(modo)) ir(VISTAS[modo](), modo, 0); sujo = true; }); ro.observe(el);
   let visivel = true; const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) sujo = true; }); io.observe(el);
+  // Nomes das divisões na maquete: botões por cima da imagem, na posição de cada divisão.
+  const nomes = rotulo && real && !glb ? h('div', { class: 'rots' }) : null, marcas = !nomes ? [] : plano.divisoes.filter(q => q.tipo !== 'piscina').map(q => { const c = P.centro(q.poligono), [t, a] = rotulo(q.id), b = h('button', { onclick: () => aoEntrar?.(q.id) }, h('b', {}, t), a && h('span', {}, a)); nomes.append(b); return { b, p: new V3(c[0], P.ABERTO.has(q.tipo) ? .1 : .9, c[1]) }; });
+  let divAt = null; const pv = new V3();
+  function seguir() {
+    if (nomes) { const v = !filme && !anim && (modo === 'semteto' || modo === 'topo'); nomes.hidden = !v; if (v) for (const { b, p } of marcas) { pv.copy(p).project(cam); b.style.transform = `translate(-50%,-50%) translate(${((pv.x + 1) / 2 * el.clientWidth).toFixed(1)}px,${((1 - pv.y) / 2 * el.clientHeight).toFixed(1)}px)`; } }
+    const q = dentroDe(modo) && real && !glb ? plano.divisoes.find(q => P.dentro([cam.position.x, cam.position.z], q.poligono))?.id ?? divAt : null; if (q !== divAt) { divAt = q; aoMudarDivisao?.(q); }
+  }
+  // Sombra de proximidade nos cantos e debaixo dos móveis. Só em computador: custa demasiado num telemóvel.
+  let fx = null; if (!movel) import('../vendor/ao.js').then(X => { if (!vivo) return; const w = el.clientWidth, a = el.clientHeight, c = new X.EffectComposer(R, new THREE.WebGLRenderTarget(w, a, { type: THREE.HalfFloatType, samples: 4 })), g = new X.GTAOPass(cena, cam, w, a); g.updateGtaoMaterial({ radius: .55, distanceExponent: 1.4, thickness: 1.2, scale: 1.25, samples: 16 }); g.blendIntensity = .9; g._overrideVisibility = () => cena.traverse(o => { if (o.visible && (o.isLine || o.isSprite || o.material?.transparent || o.material === invis || o === abobada)) { o.visible = false; g._visibilityCache.push(o); } }); c.addPass(new X.RenderPass(cena, cam)); c.addPass(g); c.addPass(new X.OutputPass()); c.setPixelRatio(razao); c.setSize(w, a); fx = c; sujo = true; }).catch(e => console.warn('Sem sombras de proximidade:', e));
+  const pintar = () => { fx ? fx.render() : R.render(cena, cam); };
   let ultimo = 0, lentos = 0;
   function ciclo(t) {
     if (!vivo) return; raf = requestAnimationFrame(ciclo); const dt = Math.min(.05, (t - ultimo) / 1000), cont = !!(anim || filme || destino || teclas.size), lento = t - ultimo > 45; ultimo = t; if (!visivel || document.hidden) return;
     anim?.(t); filme?.(t); if (orb.enabled && !anim && !filme) orb.update();
     if (destino) { const vx = destino.x - cam.position.x, vz = destino.z - cam.position.z, L = Math.hypot(vx, vz), q = Math.min(L, 2.2 * dt); if (L < .06 || !mover(vx / L * q, vz / L * q)) destino = null; }
     if (teclas.size) { const f = (teclas.has('w') || teclas.has('arrowup')) - (teclas.has('s') || teclas.has('arrowdown')), l = teclas.has('d') - teclas.has('a'), g = teclas.has('arrowleft') - teclas.has('arrowright'); if (g) { olhar.y += g * dt * 1.4; aplicarOlhar(); } if (f || l) mover((-Math.sin(olhar.y) * f + Math.cos(olhar.y) * l) * 1.8 * dt, (-Math.cos(olhar.y) * f - Math.sin(olhar.y) * l) * 1.8 * dt); }
-    if (!sujo) return; sujo = false; R.render(cena, cam);
-    if (cont && lento) { if (++lentos > 25 && razao > 1) { razao = Math.max(1, razao - .35); R.setPixelRatio(razao); lentos = 0; sujo = true; } } else if (lentos) lentos--; // baixa a resolução quando o aparelho não acompanha
+    if (!sujo) return; sujo = !!anim || !!filme; pintar(); seguir();
+    if (cont && lento) { if (++lentos > 25 && razao > 1) { razao = Math.max(1, razao - .35); R.setPixelRatio(razao); fx?.dispose(); fx = null; lentos = 0; sujo = true; } } else if (lentos) lentos--; // baixa a resolução quando o aparelho não acompanha
   }
-  function destruir() { if (!vivo) return; vivo = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ev.forEach(f => f()); orb.dispose(); cena.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); } }); cena.environment?.dispose(); R.dispose(); R.domElement.remove(); }
-  el.append(R.domElement); R.setSize(el.clientWidth || 300, el.clientHeight || 300, false); cam.aspect = (el.clientWidth || 300) / (el.clientHeight || 300); sol(); vista('exterior', 0); R.render(cena, cam); raf = requestAnimationFrame(ciclo);
-  return { vistas, vista, sol, destruir, mobilia: moveis.length ? mobilia : null, guia: v => { guia.userData.ligado = v; sol(); }, irPara: id => { filme = null; ir(poseDivisao(id), 'andar'); }, get modo() { return modo; }, nivel: glb ? (d.modelo.origem === 'reconstrucao' ? 'real' : 'arquitetura') : real ? 'planta' : 'ilustrativo' };
+  function destruir() { if (!vivo) return; vivo = false; cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); ev.forEach(f => f()); orb.dispose(); cena.traverse(o => { o.geometry?.dispose(); for (const m of [].concat(o.material || [])) { m.map?.dispose(); m.normalMap?.dispose(); m.dispose(); } }); cena.environment?.dispose(); fx?.dispose(); nomes?.remove(); R.dispose(); R.domElement.remove(); }
+  el.append(R.domElement, nomes || ''); R.setSize(el.clientWidth || 300, el.clientHeight || 300, false); cam.aspect = (el.clientWidth || 300) / (el.clientHeight || 300); sol(); vista('exterior', 0); R.render(cena, cam); raf = requestAnimationFrame(ciclo);
+  return { vistas, vista, sol, destruir, mobilia: moveis.length ? mobilia : null, guia: v => { guia.userData.ligado = v; sol(); }, irPara: id => { filme = null; passar(id); }, get modo() { return modo; }, nivel: glb ? (d.modelo.origem === 'reconstrucao' ? 'real' : 'arquitetura') : real ? 'planta' : 'ilustrativo' };
 }

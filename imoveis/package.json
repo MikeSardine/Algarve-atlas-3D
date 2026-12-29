@@ -1,1 +1,1 @@
-{ "type": "module", "private": true, "scripts": { "test": "node --test testes/calculos.test.js testes/importar.test.js testes/detetar.test.js" } }
+{ "type": "module", "private": true, "scripts": { "test": "node --test testes/calculos.test.js testes/importar.test.js testes/detetar.test.js testes/mobilar.test.js testes/credito.test.js" } }
