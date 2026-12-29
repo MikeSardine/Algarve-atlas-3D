@@ -137,11 +137,13 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
   const frente = d.front != null && rumo != null ? d.front : rumo == null ? 180 : (rumo + 180) % 360;
   const orbita = (az, elv, r, y = alt * .35) => ({ pos: noMundo(az, elv, r * retrato()).add(new V3(0, y, 0)), alvo: new V3(cx, y, cz) });
   const solidos = () => mob.liga ? moveis.filter(m => !m.mole) : [];
+  // Quantas de cinco direções à frente dos olhos batem logo num móvel alto: evita abrir a divisão virado para um roupeiro.
+  const tapados = (p, ang) => { const altos = solidos().filter(m => m.h > 1.4); return [-.6, -.3, 0, .3, .6].filter(g => [.4, .8, 1.2, 1.6, 2].some(r => altos.some(m => P.dentro([p[0] + Math.cos(ang + g) * r, p[1] + Math.sin(ang + g) * r], m.r)))).length; };
   function poseDivisao(id) {
     const q = plano.divisoes.find(x => x.id === id) || casaDiv.reduce((a, b) => P.area(a.poligono) > P.area(b.poligono) ? a : b), js = P.janelas({ ...plano, rumo: 0 }, ps).filter(j => j.div === q.id), c = P.centro(q.poligono), aberta = P.ABERTO.has(q.tipo);
-    let alvo = js.length ? js.sort((a, b) => b.largura - a.largura)[0] : { x: c[0], y: c[1] }, m = c, md = -1; const [a0, b0, a1, b1] = P.caixa([q.poligono]);
+    let alvo = js.length ? js.sort((a, b) => b.largura - a.largura)[0] : { x: c[0], y: c[1] }, m = c, md = -Infinity; const [a0, b0, a1, b1] = P.caixa([q.poligono]);
     if (aberta) { const g = ps.filter(w => w.tipo === 'guarda' && w.divs.includes(q.id)).flatMap(w => [w.a, w.b]), H = [cx, cz], longe = (g.length ? g : q.poligono).reduce((u, v) => Math.hypot(u[0] - H[0], u[1] - H[1]) > Math.hypot(v[0] - H[0], v[1] - H[1]) ? u : v); m = [longe[0] + (c[0] - longe[0]) * .12, longe[1] + (c[1] - longe[1]) * .3]; alvo = { x: c[0] * 1.5 - longe[0] * .5, y: c[1] + (H[1] - c[1]) * .35 }; }
-    else for (let i = 0; i <= 14; i++) for (let j = 0; j <= 14; j++) { const p = [a0 + (a1 - a0) * i / 14, b0 + (b1 - b0) * j / 14]; if (!P.dentro(p, q.poligono) || Math.min(...q.poligono.map((a, k) => P.distSeg(p, a, q.poligono[(k + 1) % q.poligono.length]).d)) < .42 || solidos().some(m => !livrePara(p, [], [m], .3))) continue; const dd = Math.hypot(p[0] - alvo.x, p[1] - alvo.y); if (dd > md) { md = dd; m = p; } }
+    else for (let i = 0; i <= 14; i++) for (let j = 0; j <= 14; j++) { const p = [a0 + (a1 - a0) * i / 14, b0 + (b1 - b0) * j / 14]; if (!P.dentro(p, q.poligono) || Math.min(...q.poligono.map((a, k) => P.distSeg(p, a, q.poligono[(k + 1) % q.poligono.length]).d)) < .42 || solidos().some(m => !livrePara(p, [], [m], .3))) continue; const dd = Math.hypot(p[0] - alvo.x, p[1] - alvo.y) - 1.2 * tapados(p, Math.atan2((alvo.y + c[1]) / 2 - p[1], (alvo.x + c[0]) / 2 - p[0])); if (dd > md) { md = dd; m = p; } }
     if (!js.length && !aberta) alvo = { x: c[0] * 2 - m[0], y: c[1] * 2 - m[1] };
     const olha = mob.liga && !aberta ? .45 : 0; // com mobília, olha mais para o meio da divisão
     return { pos: new V3(m[0], 1.6, m[1]), alvo: new V3(alvo.x + (c[0] - alvo.x) * olha, 1.35 - olha * .6, alvo.y + (c[1] - alvo.y) * olha), div: q.id };
@@ -192,7 +194,7 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
   orb.addEventListener('change', () => sujo = true); orb.addEventListener('start', () => { anim = filme = null; });
 
   const ro = new ResizeObserver(() => { const w = el.clientWidth, a = el.clientHeight; if (!w || !a) return; const antes = cam.aspect; R.setSize(w, a, false); fx?.setSize(w, a); cam.aspect = w / a; lente(modo); if (antes < 1 !== cam.aspect < 1 && VISTAS[modo] && !dentroDe(modo)) ir(VISTAS[modo](), modo, 0); sujo = true; }); ro.observe(el);
-  let visivel = true; const io = new IntersectionObserver(([e]) => { visivel = e.isIntersecting; if (visivel) sujo = true; }); io.observe(el);
+  let visivel = true; const io = new IntersectionObserver(es => { visivel = es.at(-1).isIntersecting; if (visivel) sujo = true; }); io.observe(el);
   // Nomes das divisões na maquete: botões por cima da imagem, na posição de cada divisão.
   const nomes = rotulo && real && !glb ? h('div', { class: 'rots' }) : null, marcas = !nomes ? [] : plano.divisoes.filter(q => q.tipo !== 'piscina').sort((a, b) => P.area(b.poligono) - P.area(a.poligono)).map(q => { const c = P.centro(q.poligono), [t, a] = rotulo(q.id), b = h('button', { onclick: () => aoEntrar?.(q.id) }, h('b', {}, t), a && h('span', {}, a)); nomes.append(b); return { b, p: new V3(c[0], P.ABERTO.has(q.tipo) ? .1 : .9, c[1]) }; });
   let divAt = null; const pv = new V3();

@@ -97,8 +97,10 @@ function criarPalco() {
       estado.addEventListener('muda', luz); luz(); limpar = () => { estado.removeEventListener('muda', luz); v.destruir(); modelo = null; };
       const mb = v.mobilia && [true, false].map(k => h('button', { onclick: () => mobilar(k) }, k ? T.mobilada : T.semMobilia)), diz = k => { mb?.forEach((b, i) => b.setAttribute('aria-pressed', String(!i === k))); leg.textContent = T.niveis[v.nivel] + (mb ? ' ' + (k ? T.mobNota : T.semMobNota) : ''); };
       const mobilar = async k => { diz(k); mb[0].setAttribute('aria-busy', String(k)); try { await v.mobilia(k); } catch (e) { console.warn('Mobília indisponível:', e); if (n === vez) { diz(false); v.mobilia(false); leg.textContent = T.mobFalha; } } mb[0].removeAttribute('aria-busy'); };
-      el.append(h('div', { class: 'veu' }), mb ? h('div', { class: 'mob', role: 'group', 'aria-label': T.mobLabel }, mb) : '', sai, h('div', { class: 'pe' }, dica, h('div', { class: 'vistas' }, bts), tempo), ecra() || ''); diz(false); if (mb) mobilar(true);
-      if (op.div) { v.irPara(op.div); marca('andar'); } else if (op.vista && v.vistas.includes(op.vista)) { v.vista(op.vista, 0); marca(op.vista); if (op.sol) v.guia(true); } else { const k = plano ? 'semteto' : 'exterior'; v.vista(k, plano ? 1800 : 0); marca(k); }
+      el.append(h('div', { class: 'veu' }), mb ? h('div', { class: 'mob', role: 'group', 'aria-label': T.mobLabel }, mb) : '', sai, h('div', { class: 'pe' }, dica, h('div', { class: 'vistas' }, bts), tempo), ecra() || ''); diz(false);
+      const comeca = () => { if (op.div) entrar(op.div); else if (v.vistas.includes(op.vista)) { v.vista(op.vista, 0); marca(op.vista); if (op.sol) v.guia(true); } else { const k = plano ? 'semteto' : 'exterior'; v.vista(k, plano ? 1800 : 0); marca(k); } };
+      // Para entrar numa divisão espera pela mobília, que decide de onde se olha. Até lá mostra a maquete.
+      if (mb && (op.div || op.vista === 'andar')) { v.vista('semteto', 0); marca('semteto'); mobilar(true).then(() => { if (n === vez && v.modo === 'semteto') comeca(); }); } else { comeca(); if (mb) mobilar(true); }
     } catch (e) { console.warn('Modelo 3D indisponível:', e); if (n === vez) semGrafico(); }
   }
   const abas = h('div', { class: 'abas', role: 'tablist', 'aria-label': T.expH }, modos().map(([k, t]) => k[0] === '>' ? h('button', { onclick: () => ir(k.slice(1)) }, t) : h('button', { role: 'tab', 'data-m': k, onclick: () => abrir(k) }, t)));
