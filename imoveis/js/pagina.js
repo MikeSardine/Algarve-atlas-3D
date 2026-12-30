@@ -43,7 +43,7 @@ function modos() {
 function criarPalco() {
   const el = h('div', { class: 'palco', id: 'palco', role: 'tabpanel' }), leg = h('p', { class: 'nota legenda' }); let limpar = null, vez = 0, atual = null;
   const ecra = () => (document.fullscreenEnabled || document.webkitFullscreenEnabled) && h('div', { class: 'cx' }, h('button', { class: 'ib', 'aria-label': T.ecra, onclick: () => document.fullscreenElement ? document.exitFullscreen() : (el.requestFullscreen || el.webkitRequestFullscreen).call(el) }, icone('ecra')));
-  const mini = id => plano && plano.divisoes.some(q => q.id === id) ? h('div', { class: 'mini', 'aria-hidden': 'true' }, desenhar(plano, { ativo: id })) : null;
+  const mini = id => plano && plano.divisoes.some(q => q.id === id) ? h('div', { class: 'mini', 'aria-hidden': 'true' }, desenhar(P.doPiso(plano, P.pisoDe(plano, id)), { ativo: id })) : null;
   function limpa() { limpar?.(); limpar = null; el.replaceChildren(); el.className = 'palco'; }
 
   function fotos(inicio) {
@@ -88,8 +88,8 @@ function criarPalco() {
     const n = ++vez; el.classList.add('m3'); espera();
     try {
       const M = await import('./modelo3d.js'); if (n !== vez) return; const cx = h('div', { style: 'inset:0' }); el.prepend(cx);
-      const ps = plano && P.paredes(plano), lig = plano && P.ligacoes(plano, ps), sai = h('div', { class: 'passar' }), entrar = id => { modelo.irPara(id); marca('andar'); };
-      const v = await M.criar(cx, D, { planta: plano, textos: T, aoFalhar: semGrafico, rotulo: id => [nome(div(id)), num(P.areaUtil(plano, id, ps), L, 1) + ' m²'], aoEntrar: entrar, aoMudarDivisao: id => { const mm = id && mini(id); el.querySelector('.mini')?.remove(); if (mm) el.append(mm); sai.replaceChildren(...(id ? [h('b', { 'aria-live': 'polite' }, nome(div(id))), ...[...lig.get(id)].map(q => h('button', { onclick: () => entrar(q) }, T.irPara(nome(div(q)))))] : [])); } }); if (n !== vez) return v.destruir(); modelo = v; el.querySelectorAll('.cap,.espera').forEach(e => e.remove());
+      const ps = plano && P.paredes(plano), lig = plano && P.ligacoes(plano, ps), sai = h('div', { class: 'passar' }), ns = plano && !(D.modelo?.tipo === 'glb') ? P.pisos(plano) : [], piso = op.div ? P.pisoDe(plano, op.div) : op.piso ?? ns[0], entrar = id => { if (P.pisoDe(plano, id) !== piso) return abrir('m3', { div: id }); modelo.irPara(id); marca('andar'); };
+      const v = await M.criar(cx, D, { planta: plano, piso, textos: T, aoFalhar: semGrafico, rotulo: id => [nome(div(id)), num(P.areaUtil(plano, id, ps), L, 1) + ' m²'], aoEntrar: entrar, aoMudarDivisao: id => { const mm = id && mini(id); el.querySelector('.mini')?.remove(); if (mm) el.append(mm); sai.replaceChildren(...(id ? [h('b', { 'aria-live': 'polite' }, nome(div(id))), ...[...lig.get(id)].map(q => h('button', { onclick: () => entrar(q) }, T.irPara(P.pisoDe(plano, q) === piso ? nome(div(q)) : T.nPiso(P.pisoDe(plano, q)))))] : [])); } }); if (n !== vez) return v.destruir(); modelo = v; el.querySelectorAll('.cap,.espera').forEach(e => e.remove());
       const hora = h('input', { type: 'range', min: 5, max: 22, step: .25, 'aria-label': T.solHora, oninput: e => { modelo.guia(true); estado.mudar({ hora: +e.target.value }); } }), oh = h('span'), om = h('span'), dica = h('p', {}), tempo = h('div', { class: 'tempo' }, om, hora, oh);
       const bts = v.vistas.map(k => h('button', { onclick: () => { v.vista(k); marca(k); } }, T.vistas[k]));
       const marca = k => { bts.forEach((b, i) => b.setAttribute('aria-pressed', String(v.vistas[i] === k))); const d = ['interior', 'andar'].includes(k); el.classList.toggle('dentro', d); el.classList.toggle('olhar', d || k === 'varanda'); dica.textContent = d || k === 'varanda' ? T.andarDica : k === 'cinema' ? '' : ['semteto', 'topo'].includes(k) ? T.maqueteDica : T.orbDica; };
@@ -97,7 +97,7 @@ function criarPalco() {
       estado.addEventListener('muda', luz); luz(); limpar = () => { estado.removeEventListener('muda', luz); v.destruir(); modelo = null; };
       const mb = v.mobilia && [true, false].map(k => h('button', { onclick: () => mobilar(k) }, k ? T.mobilada : T.semMobilia)), diz = k => { mb?.forEach((b, i) => b.setAttribute('aria-pressed', String(!i === k))); leg.textContent = T.niveis[v.nivel] + (mb ? ' ' + (k ? T.mobNota : T.semMobNota) : ''); };
       const mobilar = async k => { diz(k); mb[0].setAttribute('aria-busy', String(k)); try { await v.mobilia(k); } catch (e) { console.warn('Mobília indisponível:', e); if (n === vez) { diz(false); v.mobilia(false); leg.textContent = T.mobFalha; } } mb[0].removeAttribute('aria-busy'); };
-      el.append(h('div', { class: 'veu' }), mb ? h('div', { class: 'mob', role: 'group', 'aria-label': T.mobLabel }, mb) : '', sai, h('div', { class: 'pe' }, dica, h('div', { class: 'vistas' }, bts), tempo), ecra() || ''); diz(false);
+      el.append(h('div', { class: 'veu' }), mb ? h('div', { class: 'mob', role: 'group', 'aria-label': T.mobLabel }, mb) : '', ns.length > 1 ? h('div', { class: 'mob pisos', role: 'group', 'aria-label': T.pisos }, ns.map(k => h('button', { 'aria-pressed': String(k === piso), onclick: () => k === piso || abrir('m3', { piso: k }) }, T.nPiso(k)))) : '', sai, h('div', { class: 'pe' }, dica, h('div', { class: 'vistas' }, bts), tempo), ecra() || ''); diz(false);
       const comeca = () => { if (op.div) entrar(op.div); else if (v.vistas.includes(op.vista)) { v.vista(op.vista, 0); marca(op.vista); if (op.sol) v.guia(true); } else { const k = plano ? 'semteto' : 'exterior'; v.vista(k, plano ? 1800 : 0); marca(k); } };
       // Para entrar numa divisão espera pela mobília, que decide de onde se olha. Até lá mostra a maquete.
       if (mb && (op.div || op.vista === 'andar')) { v.vista('semteto', 0); marca('semteto'); mobilar(true).then(() => { if (n === vez && v.modo === 'semteto') comeca(); }); } else { comeca(); if (mb) mobilar(true); }
@@ -111,13 +111,14 @@ function criarPalco() {
 
 function secPlanta() {
   const aside = h('aside', { 'aria-live': 'polite' }), ds = h('div', { class: 'ds' }), ps = P.paredes(plano), js = P.janelas(plano, ps); let at = grupos(D).map(g => g.div.id).find(id => plano.divisoes.some(q => q.id === id)) || plano.divisoes[0].id;
-  const a = q => num(P.areaUtil(plano, q.id, ps), L, 1) + ' m²';
+  const a = q => num(P.areaUtil(plano, q.id, ps), L, 1) + ' m²', ns = P.pisos(plano), gp = ns.length > 1 ? h('div', { class: 'filtros', role: 'group', 'aria-label': T.pisos, style: 'margin-bottom:18px' }) : '';
   function pinta(foco) {
-    ds.replaceChildren(desenhar(plano, { ativo: at, aoEscolher: id => { at = id; pinta(true); }, rotulos: q => [nome(div(q.id)), a(q)] })); if (foco) ds.querySelector(`[data-id="${CSS.escape(at)}"]`)?.focus({ preventScroll: true });
+    const n = P.pisoDe(plano, at); if (gp) gp.replaceChildren(...ns.map(k => h('button', { 'aria-pressed': String(k === n), onclick: () => { at = plano.divisoes.find(q => (q.piso || 0) === k).id; pinta(); } }, T.nPiso(k))));
+    ds.replaceChildren(desenhar(P.doPiso(plano, n), { ativo: at, aoEscolher: id => { at = id; pinta(true); }, rotulos: q => [nome(div(q.id)), a(q)] })); if (foco) ds.querySelector(`[data-id="${CSS.escape(at)}"]`)?.focus({ preventScroll: true });
     const q = plano.divisoes.find(x => x.id === at), fs = D.fotos.filter(f => f.div === at && !f.pano), m = P.medidas(plano, at), ru = [...new Set(js.filter(j => j.div === at && j.rumo != null).map(j => T.rumos[Math.round(j.rumo / 45) % 8]))];
     aside.replaceChildren(fs.length ? h('div', { class: 'im' }, fs.map(f => h('button', { 'aria-label': legenda(f), onclick: () => abrirFoto(fs, fs.indexOf(f), T, legenda) }, h('img', { src: f.src, alt: '', loading: 'lazy' })))) : '', h('h3', {}, nome(div(at))), h('dl', { class: 'fic' }, h('dt', {}, T.area), h('dd', {}, a(q)), h('dt', {}, T.dims), h('dd', {}, `${num(m[0], L, 1)} × ${num(m[1], L, 1)} m`), ru.length ? [h('dt', {}, T.janelas), h('dd', {}, ru.join(', '))] : ''), fs.length ? '' : h('p', { class: 'nota', style: 'margin-bottom:18px' }, T.semFoto), h('button', { class: 'bt', onclick: () => { palco.abrir('m3', { div: at }); ir('palco'); } }, icone('cubo'), T.vistas.andar));
   }
-  pinta(); return h('section', { class: 'planta', id: 'planta' }, h('h2', {}, T.planH), h('p', { style: 'margin-top:12px' }, T.planP), h('div', { class: 'dois' }, h('div', {}, ds, h('p', { class: 'nota', style: 'margin-top:18px' }, T.aprox)), aside));
+  pinta(); return h('section', { class: 'planta', id: 'planta' }, h('h2', {}, T.planH), h('p', { style: 'margin-top:12px' }, T.planP), h('div', { class: 'dois' }, h('div', {}, gp, ds, h('p', { class: 'nota', style: 'margin-top:18px' }, T.aprox)), aside));
 }
 
 function secLocal() {

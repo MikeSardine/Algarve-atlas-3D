@@ -79,5 +79,5 @@ export const DISTRITOS = { Aveiro: 40.64, Beja: 38.02, Braga: 41.55, 'Bragança'
 const LONG = { 'Açores': -25.67, Madeira: -16.92 };
 export const posicao = d => ({ lat: d.lat ?? DISTRITOS[d.district] ?? 39.5, lng: d.lng ?? LONG[d.district] ?? -8.2, exata: d.lat != null && d.lng != null });
 
-export const TIPOS = ['sala', 'cozinha', 'suite', 'quarto', 'wc', 'hall', 'corredor', 'escritorio', 'lavandaria', 'despensa', 'garagem', 'varanda', 'terraco', 'jardim', 'piscina', 'fachada', 'vista', 'outro'];
+export const TIPOS = ['sala', 'cozinha', 'suite', 'quarto', 'wc', 'hall', 'corredor', 'escadas', 'escritorio', 'lavandaria', 'despensa', 'garagem', 'varanda', 'terraco', 'jardim', 'piscina', 'fachada', 'vista', 'outro'];
 export const EXTERIOR = new Set(['varanda', 'terraco', 'jardim', 'piscina', 'fachada', 'vista']);

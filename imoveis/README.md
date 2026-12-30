@@ -32,6 +32,7 @@ Os rascunhos ficam no IndexedDB do browser do agente. Não são publicados nem p
 - `js/mapa3d.js`: mapa 3D da zona (MapLibre e OpenFreeMap, sem chave), com relevo e edifícios de dados abertos. Se não abrir, a página mostra o mapa plano. Os tempos são estimados pela distância (`tempos` em `js/dados.js`).
 - `js/credito.js`: simulador de crédito para o comprador. Só aparece com `"credito": true`. É indicativo e não inclui impostos.
 - Línguas: português e inglês sempre; espanhol e francês quando a ficha tem o título nessa língua. O teste confirma que as quatro têm os mesmos textos.
+- Vários pisos: cada divisão e cada vão da planta pode ter `piso` (em falta é o 0), nas mesmas coordenadas. Divisões do tipo `escadas` ligam pisos seguidos. As escadas não são desenhadas, só assinaladas, e no estúdio a imagem de fundo é só do piso 0.
 - `js/planta.js` e `js/solar.js`: geometria e posição do sol, sem DOM. `js/modelo3d.js`: a cena 3D, substituível (`vista`, `sol`, `destruir`).
 - `js/fotos.js`, `js/importar.js`, `js/planta-detetar.js`: análise feita no próprio browser, sem IA.
 - `vendor/`: three.js 0.188 e o seu sombreado de proximidade (`ao.js`), MapLibre GL, Leaflet, qrcode-generator, PDF.js e fflate alojados aqui, para a página não depender de servidores de terceiros.

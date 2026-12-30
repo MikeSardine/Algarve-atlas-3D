@@ -1,6 +1,6 @@
 // Textos da página do comprador. O estúdio do agente é só em português.
 const PT = {
-  tipos: { sala: 'Sala', cozinha: 'Cozinha', suite: 'Suíte', quarto: 'Quarto', wc: 'Casa de banho', hall: 'Entrada', corredor: 'Corredor', escritorio: 'Escritório', lavandaria: 'Lavandaria', despensa: 'Despensa', garagem: 'Garagem', varanda: 'Varanda', terraco: 'Terraço', jardim: 'Jardim', piscina: 'Piscina', fachada: 'Fachada', vista: 'Vista', outro: 'Outras fotografias' },
+  tipos: { sala: 'Sala', cozinha: 'Cozinha', suite: 'Suíte', quarto: 'Quarto', wc: 'Casa de banho', hall: 'Entrada', corredor: 'Corredor', escadas: 'Escadas', escritorio: 'Escritório', lavandaria: 'Lavandaria', despensa: 'Despensa', garagem: 'Garagem', varanda: 'Varanda', terraco: 'Terraço', jardim: 'Jardim', piscina: 'Piscina', fachada: 'Fachada', vista: 'Vista', outro: 'Outras fotografias' },
   rumos: ['norte', 'nordeste', 'nascente', 'sudeste', 'sul', 'sudoeste', 'poente', 'noroeste'], pontos: ['N', 'E', 'S', 'O'],
   meses: ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'],
   lingua: 'Português', linguaRot: 'Idioma', partilhar: 'Partilhar', copiado: 'Ligação copiada', soLocal: 'Este rascunho só existe neste browser. Publique-o para ter uma ligação que possa enviar.',
@@ -30,10 +30,10 @@ const PT = {
   semContDemo: 'Nesta demonstração não há consultor. Na página de um cliente, este pedido segue pelo WhatsApp ou pelo email dele.',
   cats: { praia: 'Praias', restaurante: 'Restaurantes', supermercado: 'Supermercados', escola: 'Escolas', universidade: 'Universidades', hospital: 'Saúde', farmacia: 'Farmácias', aeroporto: 'Aeroporto', transporte: 'Transportes', golfe: 'Golfe', marina: 'Marinas', comercio: 'Centros comerciais', estrada: 'Acessos', outro: 'Outros' }, catTodas: 'Tudo',
   mapa3d: 'Explorar a zona em 3D', mapa3dDica: 'Edifícios e relevo a partir de dados abertos. As alturas podem ser aproximadas.', tempos: 'Tempos estimados a partir da distância. Abra o percurso para ver o caminho real.', aPe: n => `${n} min a pé`, carro: n => `${n} min de carro`, percurso: 'Percurso', girar: 'Rodar', plano2d: 'Plano', aqui: 'O imóvel', gestoMapa: 'Use dois dedos para mover o mapa', gestoRodaW: 'Use Ctrl e a roda do rato para aproximar', gestoRodaM: 'Use ⌘ e a roda do rato para aproximar', demoLocal: 'Imóvel fictício: a localização foi escolhida só para mostrar a zona.',
-  erroH: 'Esta página não está disponível', erroP: 'A ligação pode estar incompleta ou o imóvel pode já não estar no mercado. Confirme com o agente que lha enviou.', certificado: 'Ver o certificado energético', panoDica: 'Arraste para olhar à volta.', irPara: d => `Ir para ${d}`,
+  erroH: 'Esta página não está disponível', erroP: 'A ligação pode estar incompleta ou o imóvel pode já não estar no mercado. Confirme com o agente que lha enviou.', certificado: 'Ver o certificado energético', panoDica: 'Arraste para olhar à volta.', irPara: d => `Ir para ${d}`, nPiso: n => `Piso ${n}`,
 };
 const EN = {
-  tipos: { sala: 'Living room', cozinha: 'Kitchen', suite: 'Master suite', quarto: 'Bedroom', wc: 'Bathroom', hall: 'Entrance', corredor: 'Hallway', escritorio: 'Study', lavandaria: 'Laundry', despensa: 'Pantry', garagem: 'Garage', varanda: 'Balcony', terraco: 'Terrace', jardim: 'Garden', piscina: 'Pool', fachada: 'Facade', vista: 'View', outro: 'More photographs' },
+  tipos: { sala: 'Living room', cozinha: 'Kitchen', suite: 'Master suite', quarto: 'Bedroom', wc: 'Bathroom', hall: 'Entrance', corredor: 'Hallway', escadas: 'Stairs', escritorio: 'Study', lavandaria: 'Laundry', despensa: 'Pantry', garagem: 'Garage', varanda: 'Balcony', terraco: 'Terrace', jardim: 'Garden', piscina: 'Pool', fachada: 'Facade', vista: 'View', outro: 'More photographs' },
   rumos: ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'], pontos: ['N', 'E', 'S', 'W'],
   meses: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   lingua: 'English', linguaRot: 'Language', partilhar: 'Share', copiado: 'Link copied', soLocal: 'This draft only exists in this browser. Publish it to get a link you can send.',
@@ -63,10 +63,10 @@ const EN = {
   semContDemo: 'There is no agent in this demonstration. On a client page, this request goes to the agent by WhatsApp or email.',
   cats: { praia: 'Beaches', restaurante: 'Restaurants', supermercado: 'Supermarkets', escola: 'Schools', universidade: 'Universities', hospital: 'Health', farmacia: 'Pharmacies', aeroporto: 'Airport', transporte: 'Transport', golfe: 'Golf', marina: 'Marinas', comercio: 'Shopping centres', estrada: 'Road access', outro: 'Other' }, catTodas: 'All',
   mapa3d: 'Explore the area in 3D', mapa3dDica: 'Buildings and terrain from open data. Heights may be approximate.', tempos: 'Times estimated from the distance. Open the route for the real path.', aPe: n => `${n} min on foot`, carro: n => `${n} min by car`, percurso: 'Route', girar: 'Rotate', plano2d: 'Flat', aqui: 'The home', gestoMapa: 'Use two fingers to move the map', gestoRodaW: 'Use Ctrl and scroll to zoom', gestoRodaM: 'Use ⌘ and scroll to zoom', demoLocal: 'Fictional home: the location was chosen only to show the area.',
-  erroH: 'This page is not available', erroP: 'The link may be incomplete, or the home may no longer be on the market. Please check with the agent who sent it.', certificado: 'See the energy certificate', panoDica: 'Drag to look around.', irPara: d => `Go to ${d}`,
+  erroH: 'This page is not available', erroP: 'The link may be incomplete, or the home may no longer be on the market. Please check with the agent who sent it.', certificado: 'See the energy certificate', panoDica: 'Drag to look around.', irPara: d => `Go to ${d}`, nPiso: n => n ? `Floor ${n}` : 'Ground floor',
 };
 const ES = {
-  tipos: { sala: 'Salón', cozinha: 'Cocina', suite: 'Suite', quarto: 'Dormitorio', wc: 'Baño', hall: 'Entrada', corredor: 'Pasillo', escritorio: 'Despacho', lavandaria: 'Lavadero', despensa: 'Despensa', garagem: 'Garaje', varanda: 'Balcón', terraco: 'Terraza', jardim: 'Jardín', piscina: 'Piscina', fachada: 'Fachada', vista: 'Vista', outro: 'Más fotografías' },
+  tipos: { sala: 'Salón', cozinha: 'Cocina', suite: 'Suite', quarto: 'Dormitorio', wc: 'Baño', hall: 'Entrada', corredor: 'Pasillo', escadas: 'Escaleras', escritorio: 'Despacho', lavandaria: 'Lavadero', despensa: 'Despensa', garagem: 'Garaje', varanda: 'Balcón', terraco: 'Terraza', jardim: 'Jardín', piscina: 'Piscina', fachada: 'Fachada', vista: 'Vista', outro: 'Más fotografías' },
   rumos: ['norte', 'nordeste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste'], pontos: ['N', 'E', 'S', 'O'],
   meses: ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
   lingua: 'Español', linguaRot: 'Idioma', partilhar: 'Compartir', copiado: 'Enlace copiado', soLocal: 'Este borrador solo existe en este navegador. Publíquelo para tener un enlace que pueda enviar.',
@@ -96,10 +96,10 @@ const ES = {
   semContDemo: 'En esta demostración no hay agente. En la página de un cliente, la solicitud se envía por WhatsApp o por email al agente.',
   cats: { praia: 'Playas', restaurante: 'Restaurantes', supermercado: 'Supermercados', escola: 'Colegios', universidade: 'Universidades', hospital: 'Salud', farmacia: 'Farmacias', aeroporto: 'Aeropuerto', transporte: 'Transporte', golfe: 'Golf', marina: 'Puertos deportivos', comercio: 'Centros comerciales', estrada: 'Accesos', outro: 'Otros' }, catTodas: 'Todo',
   mapa3d: 'Explorar la zona en 3D', mapa3dDica: 'Edificios y relieve a partir de datos abiertos. Las alturas pueden ser aproximadas.', tempos: 'Tiempos estimados según la distancia. Abra la ruta para ver el camino real.', aPe: n => `${n} min a pie`, carro: n => `${n} min en coche`, percurso: 'Ruta', girar: 'Girar', plano2d: 'Plano', aqui: 'La vivienda', gestoMapa: 'Use dos dedos para mover el mapa', gestoRodaW: 'Use Ctrl y la rueda para acercar', gestoRodaM: 'Use ⌘ y la rueda para acercar', demoLocal: 'Vivienda ficticia: la ubicación se eligió solo para mostrar la zona.',
-  erroH: 'Esta página no está disponible', erroP: 'El enlace puede estar incompleto o la vivienda puede haber salido del mercado. Confírmelo con el agente que se lo envió.', certificado: 'Ver el certificado energético', panoDica: 'Arrastre para mirar alrededor.', irPara: d => `Ir a ${d}`,
+  erroH: 'Esta página no está disponible', erroP: 'El enlace puede estar incompleto o la vivienda puede haber salido del mercado. Confírmelo con el agente que se lo envió.', certificado: 'Ver el certificado energético', panoDica: 'Arrastre para mirar alrededor.', irPara: d => `Ir a ${d}`, nPiso: n => n ? `Planta ${n}` : 'Planta baja',
 };
 const FR = {
-  tipos: { sala: 'Séjour', cozinha: 'Cuisine', suite: 'Suite parentale', quarto: 'Chambre', wc: 'Salle de bains', hall: 'Entrée', corredor: 'Couloir', escritorio: 'Bureau', lavandaria: 'Buanderie', despensa: 'Cellier', garagem: 'Garage', varanda: 'Balcon', terraco: 'Terrasse', jardim: 'Jardin', piscina: 'Piscine', fachada: 'Façade', vista: 'Vue', outro: 'Autres photographies' },
+  tipos: { sala: 'Séjour', cozinha: 'Cuisine', suite: 'Suite parentale', quarto: 'Chambre', wc: 'Salle de bains', hall: 'Entrée', corredor: 'Couloir', escadas: 'Escalier', escritorio: 'Bureau', lavandaria: 'Buanderie', despensa: 'Cellier', garagem: 'Garage', varanda: 'Balcon', terraco: 'Terrasse', jardim: 'Jardin', piscina: 'Piscine', fachada: 'Façade', vista: 'Vue', outro: 'Autres photographies' },
   rumos: ['nord', 'nord-est', 'est', 'sud-est', 'sud', 'sud-ouest', 'ouest', 'nord-ouest'], pontos: ['N', 'E', 'S', 'O'],
   meses: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
   lingua: 'Français', linguaRot: 'Langue', partilhar: 'Partager', copiado: 'Lien copié', soLocal: 'Ce brouillon n’existe que dans ce navigateur. Publiez-le pour obtenir un lien à envoyer.',
@@ -129,7 +129,7 @@ const FR = {
   semContDemo: 'Il n’y a pas d’agent dans cette démonstration. Sur la page d’un client, la demande part par WhatsApp ou par email à l’agent.',
   cats: { praia: 'Plages', restaurante: 'Restaurants', supermercado: 'Supermarchés', escola: 'Écoles', universidade: 'Universités', hospital: 'Santé', farmacia: 'Pharmacies', aeroporto: 'Aéroport', transporte: 'Transports', golfe: 'Golf', marina: 'Ports de plaisance', comercio: 'Centres commerciaux', estrada: 'Accès routiers', outro: 'Autres' }, catTodas: 'Tout',
   mapa3d: 'Explorer le quartier en 3D', mapa3dDica: 'Bâtiments et relief issus de données ouvertes. Les hauteurs peuvent être approximatives.', tempos: 'Temps estimés d’après la distance. Ouvrez l’itinéraire pour voir le trajet réel.', aPe: n => `${n} min à pied`, carro: n => `${n} min en voiture`, percurso: 'Itinéraire', girar: 'Tourner', plano2d: 'À plat', aqui: 'Le bien', gestoMapa: 'Utilisez deux doigts pour déplacer la carte', gestoRodaW: 'Utilisez Ctrl et la molette pour zoomer', gestoRodaM: 'Utilisez ⌘ et la molette pour zoomer', demoLocal: 'Bien fictif : l’emplacement a été choisi uniquement pour montrer le quartier.',
-  erroH: 'Cette page n’est pas disponible', erroP: 'Le lien est peut-être incomplet, ou le bien n’est plus sur le marché. Vérifiez auprès de l’agent qui vous l’a envoyé.', certificado: 'Voir le certificat énergétique', panoDica: 'Faites glisser pour regarder autour de vous.', irPara: d => `Aller : ${d}`,
+  erroH: 'Cette page n’est pas disponible', erroP: 'Le lien est peut-être incomplet, ou le bien n’est plus sur le marché. Vérifiez auprès de l’agent qui vous l’a envoyé.', certificado: 'Voir le certificat énergétique', panoDica: 'Faites glisser pour regarder autour de vous.', irPara: d => `Aller : ${d}`, nPiso: n => n ? `Étage ${n}` : 'Rez-de-chaussée',
 };
 export const TEXTOS = { pt: PT, en: EN, es: ES, fr: FR };
 
@@ -139,5 +139,5 @@ export function nomeDivisao(div, divisoes, l = 'pt') {
   if (div.nome?.[l]) return div.nome[l];
   if (div.nome?.pt) return div.nome.pt;
   const iguais = divisoes.filter(d => d.tipo === div.tipo && !d.nome?.pt);
-  return T.tipos[div.tipo] + (iguais.length > 1 ? ' ' + (iguais.indexOf(div) + 1) : '');
+  return T.tipos[div.tipo] + (iguais.length > 1 && div.tipo !== 'escadas' ? ' ' + (iguais.indexOf(div) + 1) : '');
 }

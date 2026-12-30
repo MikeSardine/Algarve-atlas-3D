@@ -29,8 +29,9 @@ function textura(tipo, aniso) {
 }
 function gradiente(paragens) { const c = document.createElement('canvas'); c.width = 1; c.height = 64; const g = c.getContext('2d'), l = g.createLinearGradient(0, 0, 0, 64); paragens.forEach(([p, k]) => l.addColorStop(p, k)); g.fillStyle = l; g.fillRect(0, 0, 1, 64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; }
 
-export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar, aoMudarDivisao } = {}) {
-  const real = !!planta, plano = planta || P.volume(d), pisos = plano.pisos || 1, pd = plano.pd || 2.7, movel = matchMedia('(pointer:coarse)').matches;
+export async function criar(el, d, { planta, piso, textos, aoFalhar, rotulo, aoEntrar, aoMudarDivisao } = {}) {
+  // Com vários pisos, o escolhido fica à altura zero e os outros por cima e por baixo.
+  const real = !!planta, niveis = real ? P.pisos(planta) : [0], base = niveis.includes(piso) ? piso : niveis[0], plano = real ? P.doPiso(planta, base) : P.volume(d), pisos = real ? niveis.length : plano.pisos, pd = plano.pd || 2.7, solo = real ? (niveis[0] - base) * (pd + .3) : 0, movel = matchMedia('(pointer:coarse)').matches;
   const R = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   let razao = Math.min(devicePixelRatio, movel ? 1.75 : 2), vivo = true, sujo = true, anim = null, filme = null, modo = 'exterior', raf = 0;
   R.setPixelRatio(razao); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFShadowMap; R.toneMapping = THREE.ACESFilmicToneMapping;
@@ -41,7 +42,7 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
   // Ambiente neutro gerado aqui: céu claro em cima, horizonte quente, chão cor de areia.
   { const pm = new THREE.PMREMGenerator(R), amb = new THREE.Scene(), esf = new THREE.Mesh(new THREE.SphereGeometry(50, 48, 32), new THREE.MeshBasicMaterial({ side: THREE.BackSide, map: gradiente([[0, '#c3d3dc'], [.34, '#e3e8e6'], [.49, '#fff6e4'], [.52, '#cfc3ae'], [1, '#a59a87']]) })); amb.add(esf); cena.environment = pm.fromScene(amb, .02).texture; esf.geometry.dispose(); esf.material.map.dispose(); esf.material.dispose(); pm.dispose(); }
 
-  const casa = new THREE.Group(), teto = new THREE.Group(), guia = new THREE.Group(), pav = []; cena.add(casa, guia); casa.add(teto);
+  const casa = new THREE.Group(), teto = new THREE.Group(), acima = new THREE.Group(), guia = new THREE.Group(), pav = []; cena.add(casa, acima, guia); casa.add(teto);
   const mat = (c, o) => new THREE.MeshStandardMaterial({ color: c, roughness: .88, ...o });
   const M = { parede: mat(PELE), teto: mat('#f7f5f0', { emissive: '#f7f5f0', emissiveIntensity: 0 }), caix: mat(CAIXILHO, { roughness: .45, metalness: .5 }), porta: mat('#e6dfd2', { roughness: .55 }), pedra: mat('#d3cbbd'), latao: mat('#b69a68', { metalness: .85, roughness: .3 }), chao: mat('#d9d2c4', { roughness: 1 }),
     vidro: new THREE.MeshPhysicalMaterial({ color: '#dfeae8', roughness: .04, metalness: 0, transparent: true, opacity: .2, envMapIntensity: 1.6, clearcoat: 1, side: THREE.DoubleSide, depthWrite: false }),
@@ -51,24 +52,26 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
   const forma = pol => new THREE.Shape(pol.map(([x, y]) => new THREE.Vector2(x, y)));
   const laje = (pol, y, esp, m, pai) => { const o = new THREE.Mesh(new THREE.ExtrudeGeometry(forma(pol), { depth: esp, bevelEnabled: false }), m); o.rotation.x = Math.PI / 2; o.position.y = y; o.castShadow = o.receiveShadow = true; pai.add(o); return o; };
 
-  let cx, cz, raio, [x0, z0, x1, z1] = P.caixa(plano.divisoes.map(q => q.poligono)); cx = (x0 + x1) / 2; cz = (z0 + z1) / 2; raio = Math.hypot(x1 - x0, z1 - z0) / 2;
+  let cx, cz, raio, [x0, z0, x1, z1] = P.caixa((planta || plano).divisoes.map(q => q.poligono)); cx = (x0 + x1) / 2; cz = (z0 + z1) / 2; raio = Math.hypot(x1 - x0, z1 - z0) / 2;
   const ps = P.paredes(plano), alt = pd * pisos + .3 * (pisos - 1), casaDiv = plano.divisoes.filter(q => !P.ABERTO.has(q.tipo));
   const glb = d.modelo?.tipo === 'glb' && d.modelo.src;
   if (glb) {
     const L = new THREE.GLTFLoader(); L.setMeshoptDecoder(THREE.MeshoptDecoder); const g = (await L.loadAsync(d.modelo.src)).scene, b = new THREE.Box3().setFromObject(g), c = b.getCenter(new V3());
     g.traverse(o => { if (o.isMesh) o.castShadow = o.receiveShadow = true; }); g.position.set(-c.x, -b.min.y, -c.z); casa.add(g); cx = cz = 0; raio = Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2;
-  } else for (let n = 0; n < pisos; n++) construir(n * (pd + .3), n === pisos - 1, n);
+  } else if (real) for (const k of niveis) { const pl = k === base ? plano : P.doPiso(planta, k); construir((k - base) * (pd + .3), k === niveis.at(-1), k, pl, k === base ? ps : P.paredes(pl), k > base ? acima : casa, k === base); }
+  else for (let n = 0; n < pisos; n++) construir(n * (pd + .3), n === pisos - 1, n);
 
-  function construir(y0, topo, n) {
-    for (const q of plano.divisoes) {
+  function construir(y0, topo, n, pl = plano, ps_ = ps, pai0 = casa, ativo = false) {
+    const casa = pai0, ps = ps_, cob = ativo || pai0 !== acima && topo ? teto : pai0; // cob: o que se tira para ver a maquete por dentro
+    for (const q of pl.divisoes) {
       const fora = P.ABERTO.has(q.tipo);
       if (q.tipo === 'piscina') { const o = new THREE.Mesh(new THREE.ShapeGeometry(forma(q.poligono)), M.agua); o.rotation.x = Math.PI / 2; o.scale.z = -1; o.position.y = -.02; M.agua.side = THREE.DoubleSide; casa.add(o); continue; }
       const tipo = q.tipo === 'jardim' ? 'relva' : q.pavimento || (fora ? 'pedra' : 'madeira');
       if (tipo !== 'relva') tx[tipo] ??= textura(tipo, aniso);
       const o = new THREE.Mesh(new THREE.ShapeGeometry(forma(q.poligono)), new THREE.MeshStandardMaterial({ color: q.corPavimento || (tipo === 'relva' ? '#8d9a6d' : tipo === 'madeira' ? '#b99468' : '#cfc7ba'), map: tx[tipo] || null, roughness: tipo === 'ceramica' ? .35 : tipo === 'relva' ? 1 : .62, side: THREE.DoubleSide, envMapIntensity: .8 }));
-      o.rotation.x = Math.PI / 2; o.position.y = y0 + (fora ? -.02 : .002); o.receiveShadow = true; o.userData.div = q.id; casa.add(o); pav.push(o);
+      o.rotation.x = Math.PI / 2; o.position.y = y0 + (fora ? -.02 : .002); o.receiveShadow = true; o.userData.div = q.id; casa.add(o); if (ativo) pav.push(o);
       laje(q.poligono, y0 - .005 - (fora ? .02 : 0), fora ? .12 : .28, M.pedra, casa);
-      if (!fora) { laje(q.poligono, y0 + pd + (topo ? .3 : .29), topo ? .3 : .29, M.teto, topo ? teto : casa); }
+      if (!fora) { laje(q.poligono, y0 + pd + (topo ? .3 : .29), topo ? .3 : .29, M.teto, cob); }
     }
     const canto = (w, p) => !ps.some(o => o !== w && o.tipo === w.tipo && Math.abs((o.b[0] - o.a[0]) * (w.b[1] - w.a[1]) - (o.b[1] - o.a[1]) * (w.b[0] - w.a[0])) < .01 && [o.a, o.b].some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < .06));
     for (const w of ps) {
@@ -93,7 +96,7 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
         const g = troco(a + f, b - f, v.peitoril + f, alto - v.peitoril - 2 * f, M.vidro, .012); if (g) { g.castShadow = false; g.receiveShadow = false; }
         if (v.peitoril > .1) troco(a - .04, b + .04, v.peitoril - .04, .04, M.pedra, e + .08);
       }
-      if (w.tipo === 'exterior') { if (topo) troco(ia, ib, pd, .62, M.parede, e, teto); else troco(ia, ib, pd, .3, M.parede); if (!real && d.kind === 'flat' && n === +d.level) troco(ia, ib, -.09, .07, M.latao, e + .05); }
+      if (w.tipo === 'exterior') { troco(ia, ib, pd, topo ? .62 : .3, M.parede, e, cob); if (!real && d.kind === 'flat' && n === +d.level) troco(ia, ib, -.09, .07, M.latao, e + .05); }
       // Sombra de contacto suave junto às paredes.
       tx.contacto ??= gradiente([[0, 'rgba(40,34,26,0)'], [1, 'rgba(40,34,26,.34)']]); M.contacto ??= new THREE.MeshBasicMaterial({ map: tx.contacto, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
       for (const q of [-1, 1]) { const o = new THREE.Mesh(new THREE.PlaneGeometry(L, .5), M.contacto); o.rotation.set(-Math.PI / 2, 0, 0); const g = new THREE.Group(); g.add(o); g.rotation.y = rot + (q > 0 ? 0 : Math.PI); g.position.set(w.a[0] + ux * L / 2 - uz * q * (e / 2 + .25), y0 + .008, w.a[1] + uz * L / 2 + ux * q * (e / 2 + .25)); casa.add(g); }
@@ -108,14 +111,14 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
     if (mob.liga && dentroDe(modo) && !passa(cam.position.x, cam.position.z)) { const q = plano.divisoes.find(q => P.dentro([cam.position.x, cam.position.z], q.poligono)); ir(poseDivisao(q?.id), modo, 0); }
     sujo = true;
   }
-  const chao = new THREE.Mesh(new THREE.CircleGeometry(raio * 14, 64), M.chao); chao.rotation.x = -Math.PI / 2; chao.position.set(cx, -.14, cz); chao.receiveShadow = true; cena.add(chao); if (glb) chao.position.y = -.01;
+  const chao = new THREE.Mesh(new THREE.CircleGeometry(raio * 14, 64), M.chao); chao.rotation.x = -Math.PI / 2; chao.position.set(cx, solo - .14, cz); chao.receiveShadow = true; cena.add(chao); if (glb) chao.position.y = -.01;
   Object.assign(luz.shadow.camera, { left: -raio * 1.7, right: raio * 1.7, top: raio * 1.7, bottom: -raio * 1.7, near: 1, far: raio * 8 + 60 });
 
   // Bússola no chão e percurso do sol.
   const rumo = plano.rumo, noMundo = (az, elv, r) => { const a = (az - (rumo || 0)) * Math.PI / 180, e = elv * Math.PI / 180; return new V3(cx + Math.sin(a) * Math.cos(e) * r, Math.sin(e) * r, cz - Math.cos(a) * Math.cos(e) * r); };
   const bola = new THREE.Mesh(new THREE.SphereGeometry(raio * .034, 24, 16), new THREE.MeshBasicMaterial({ color: '#f0c56a', toneMapped: false })), arcos = new THREE.Group(); guia.add(arcos, bola); guia.visible = false;
-  if (rumo != null) { const rr = raio * 1.55, anel = new THREE.Mesh(new THREE.RingGeometry(rr, rr + raio * .012, 96), new THREE.MeshBasicMaterial({ color: '#8d7a55', transparent: true, opacity: .8 })); anel.rotation.x = -Math.PI / 2; anel.position.set(cx, -.1, cz); guia.add(anel);
-    textos.pontos.forEach((t, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '500 92px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = i ? '#6d6450' : '#183c35'; g.fillText(t, 64, 68); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), toneMapped: false })); s.scale.setScalar(raio * .26); s.position.copy(noMundo(i * 90, 0, rr + raio * .2)).setY(.5); guia.add(s); }); }
+  if (rumo != null) { const rr = raio * 1.55, anel = new THREE.Mesh(new THREE.RingGeometry(rr, rr + raio * .012, 96), new THREE.MeshBasicMaterial({ color: '#8d7a55', transparent: true, opacity: .8 })); anel.rotation.x = -Math.PI / 2; anel.position.set(cx, solo - .1, cz); guia.add(anel);
+    textos.pontos.forEach((t, i) => { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); g.font = '500 92px "Cormorant Garamond",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = i ? '#6d6450' : '#183c35'; g.fillText(t, 64, 68); const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), toneMapped: false })); s.scale.setScalar(raio * .26); s.position.copy(noMundo(i * 90, 0, rr + raio * .2)).setY(solo + .5); guia.add(s); }); }
 
   // Céu genérico: dá profundidade às janelas sem inventar a vista do imóvel.
   const abobada = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 24), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, depthWrite: false, map: gradiente([[0, '#7fa6c4'], [.3, '#b9d0dd'], [.47, '#eef1ec'], [.5, '#f3efe4'], [1, '#ece6db']]) })); abobada.renderOrder = -1; abobada.onBeforeRender = (_r, _c, c) => { abobada.position.copy(c.position); abobada.updateMatrixWorld(); abobada.modelViewMatrix.multiplyMatrices(c.matrixWorldInverse, abobada.matrixWorld); }; abobada.frustumCulled = false; cena.add(abobada);
@@ -131,11 +134,11 @@ export async function criar(el, d, { planta, textos, aoFalhar, rotulo, aoEntrar,
   }
 
   // Câmara
-  const semTeto = v => { teto.traverse(o => { if (o.isMesh) o.material = v ? invis : o.userData.m || (o.userData.m = o.material); }); sujo = true; };
+  const semTeto = v => { acima.visible = !v; teto.traverse(o => { if (o.isMesh) o.material = v ? invis : o.userData.m || (o.userData.m = o.material); }); sujo = true; };
   const invis = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }); teto.traverse(o => { if (o.isMesh) o.userData.m = o.material; });
   const retrato = () => cam.aspect < 1 ? 1 / Math.max(.5, cam.aspect) ** .75 : 1;
   const frente = d.front != null && rumo != null ? d.front : rumo == null ? 180 : (rumo + 180) % 360;
-  const orbita = (az, elv, r, y = alt * .35) => ({ pos: noMundo(az, elv, r * retrato()).add(new V3(0, y, 0)), alvo: new V3(cx, y, cz) });
+  const orbita = (az, elv, r, y = solo + alt * .35) => ({ pos: noMundo(az, elv, r * retrato()).add(new V3(0, y, 0)), alvo: new V3(cx, y, cz) });
   const solidos = () => mob.liga ? moveis.filter(m => !m.mole) : [];
   // Quantas de cinco direções à frente dos olhos batem logo num móvel alto: evita abrir a divisão virado para um roupeiro.
   const tapados = (p, ang) => { const altos = solidos().filter(m => m.h > 1.4); return [-.6, -.3, 0, .3, .6].filter(g => [.4, .8, 1.2, 1.6, 2].some(r => altos.some(m => P.dentro([p[0] + Math.cos(ang + g) * r, p[1] + Math.sin(ang + g) * r], m.r)))).length; };

@@ -16,3 +16,13 @@ for (const [nome, pl] of Object.entries({ exemplo, espelhada: espelho(exemplo), 
   const tem = (t, r) => m.some(x => pl.divisoes.find(q => q.id === x.div).tipo === t && r.test(x.k)); assert.ok(tem('quarto', /^cama/)); assert.ok(tem('wc', /sanita/));
   if (pl !== pequena) { assert.ok(tem('sala', /^sofa/) && tem('sala', /^tv/) && tem('sala', /^jantar/)); assert.ok(tem('cozinha', /bancada/)); }
 });
+test('dois pisos: cada um com a sua planta, ligados pelas escadas', () => {
+  const pl = { pd: 2.7, rumo: 0, divisoes: [{ id: 's', tipo: 'sala', poligono: [[0, 0], [6, 0], [6, 5], [0, 5]] }, { id: 'e0', tipo: 'escadas', poligono: [[6, 0], [8, 0], [8, 5], [6, 5]] }, { id: 'q', tipo: 'quarto', piso: 1, poligono: [[0, 0], [6, 0], [6, 4], [0, 4]] }, { id: 'e1', tipo: 'escadas', piso: 1, poligono: [[6, 0], [8, 0], [8, 5], [6, 5]] }],
+    vaos: [{ id: 'a', tipo: 'passagem', x: 6, y: 2, largura: 1 }, { id: 'b', tipo: 'porta', piso: 1, x: 6, y: 3, largura: .8 }, { id: 'c', tipo: 'janela', piso: 1, x: 3, y: 0, largura: 1.4 }] };
+  const ps = P.paredes(pl); assert.deepEqual(P.pisos(pl), [0, 1]); assert.equal(P.pisoDe(pl, 'q'), 1);
+  assert.ok(ps.every(w => new Set(w.divs.map(d => P.pisoDe(pl, d))).size === 1), 'parede partilhada entre pisos');
+  assert.deepEqual(P.janelas(pl, ps).map(j => j.div), ['q']);
+  assert.ok(Math.abs(P.areaUtil(pl, 'q') - P.areaUtil(P.doPiso(pl, 1), 'q')) < 1e-9);
+  const l = P.ligacoes(pl, ps); assert.deepEqual([...l.get('e0')].sort(), ['e1', 's']); assert.deepEqual([...l.get('q')], ['e1']);
+  assert.ok(P.solPorDivisao(pl, [{ az: 0, el: 30 }]).get('q').length === 1);
+});
