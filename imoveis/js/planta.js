@@ -1,5 +1,6 @@
 // Geometria da planta, em metros, com y para baixo. Sem DOM nem Three.js, para poder ser usada por qualquer motor gráfico.
-// planta = { rumo: azimute para onde aponta o topo do desenho (ou null), pd: pé-direito, divisoes: [{ id, tipo, poligono }], vaos: [{ id, tipo, x, y, largura, altura, peitoril }] }
+// planta = { rumo: azimute para onde aponta o topo do desenho (ou null), pd: pé-direito, divisoes: [{ id, tipo, poligono, piso }], vaos: [{ id, tipo, x, y, largura, altura, peitoril, piso }] }
+// piso em falta é o piso 0. Todos os pisos partilham as mesmas coordenadas, para ficarem alinhados.
 import { sol, difAng } from './solar.js';
 export const ABERTO = new Set(['varanda', 'terraco', 'jardim', 'piscina']);
 export const EXT = .3, INT = .12, GUARDA = 1.05;
@@ -20,8 +21,13 @@ export const dentro = ([x, y], p) => p.reduce((d, [a, b], i) => { const [u, v] =
 export function caixa(ps) { const f = ps.flat(); return [Math.min(...f.map(q => q[0])), Math.min(...f.map(q => q[1])), Math.max(...f.map(q => q[0])), Math.max(...f.map(q => q[1]))]; }
 export function distSeg([x, y], [a, b], [c, d]) { const L = (c - a) ** 2 + (d - b) ** 2, t = L ? Math.max(0, Math.min(1, ((x - a) * (c - a) + (y - b) * (d - b)) / L)) : 0, X = a + t * (c - a), Y = b + t * (d - b); return { d: Math.hypot(x - X, y - Y), t, x: X, y: Y }; }
 
+export const pisos = planta => [...new Set(planta.divisoes.map(d => d.piso || 0))].sort((a, b) => a - b);
+export const pisoDe = (planta, id) => planta.divisoes.find(d => d.id === id)?.piso || 0;
+export const doPiso = (planta, n) => ({ ...planta, divisoes: planta.divisoes.filter(d => (d.piso || 0) === n), vaos: (planta.vaos || []).filter(v => (v.piso || 0) === n) });
+
 // Paredes a partir das arestas das divisões: aresta partilhada é parede interior, aresta livre é exterior.
 export function paredes(planta) {
+  const ns = pisos(planta); if (ns.length > 1) return ns.flatMap(n => paredes(doPiso(planta, n)));
   const linhas = [];
   for (const d of planta.divisoes) d.poligono.forEach((a, i) => {
     const b = d.poligono[(i + 1) % d.poligono.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
@@ -102,6 +108,8 @@ export function livre(planta, ps, x, y, z, p) {
 // Momentos do dia com sol direto em cada divisão. Só inclui divisões cuja orientação é conhecida.
 export function solPorDivisao(planta, posicoes) {
   if (planta?.rumo == null) return new Map();
+  // shortcut: cada piso sozinho, sem a sombra que um piso faz no outro; juntar quando houver terraços debaixo de um piso recuado.
+  const ns = pisos(planta); if (ns.length > 1) return new Map(ns.flatMap(n => [...solPorDivisao(doPiso(planta, n), posicoes)]));
   const ps = paredes(planta), js = janelas(planta, ps), r = new Map();
   for (const d of planta.divisoes) {
     if (d.tipo === 'jardim' || d.tipo === 'piscina') continue;
@@ -115,6 +123,8 @@ export function solPorDivisao(planta, posicoes) {
 export function ligacoes(planta, ps = paredes(planta)) {
   const r = new Map(planta.divisoes.map(d => [d.id, new Set()]));
   for (const w of ps) if (w.divs.length === 2 && w.vaos.some(v => v.tipo !== 'janela')) { r.get(w.divs[0]).add(w.divs[1]); r.get(w.divs[1]).add(w.divs[0]); }
+  // As escadas ligam ao piso de cima e ao de baixo.
+  const es = planta.divisoes.filter(d => d.tipo === 'escadas'); for (const a of es) for (const b of es) if (Math.abs((a.piso || 0) - (b.piso || 0)) === 1) r.get(a.id).add(b.id);
   return r;
 }
 // Volume ilustrativo quando não há planta: um só espaço por piso, com janelas regulares.

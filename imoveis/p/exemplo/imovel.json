@@ -5,11 +5,15 @@
  "slug": "exemplo",
  "title": {
   "pt": "Casa sobre a água",
-  "en": "House above the water"
+  "en": "House above the water",
+  "es": "Casa sobre el agua",
+  "fr": "Maison au bord de l’eau"
  },
  "desc": {
   "pt": "A sala abre toda a largura para o terraço e a água fica à frente, sem nada a separar o sofá da paisagem.\n\nA cozinha partilha o mesmo espaço, com bancada escura e móveis brancos até ao teto. Os dois quartos ficam do outro lado do corredor, afastados da zona de estar, e o maior tem saída direta para o terraço.",
-  "en": "The living room opens across its full width to the terrace, with the water right in front and nothing between the sofa and the landscape.\n\nThe kitchen shares the same space, with a dark worktop and white units up to the ceiling. The two bedrooms sit across the hallway, away from the living area, and the larger one opens straight onto the terrace."
+  "en": "The living room opens across its full width to the terrace, with the water right in front and nothing between the sofa and the landscape.\n\nThe kitchen shares the same space, with a dark worktop and white units up to the ceiling. The two bedrooms sit across the hallway, away from the living area, and the larger one opens straight onto the terrace.",
+  "es": "El salón se abre a todo lo ancho hacia la terraza y el agua queda delante, sin nada que separe el sofá del paisaje.\n\nLa cocina comparte el mismo espacio, con encimera oscura y muebles blancos hasta el techo. Los dos dormitorios están al otro lado del pasillo, apartados de la zona de estar, y el mayor tiene salida directa a la terraza.",
+  "fr": "Le séjour s’ouvre sur toute sa largeur vers la terrasse, avec l’eau juste devant et rien entre le canapé et le paysage.\n\nLa cuisine partage le même espace, avec un plan de travail sombre et des meubles blancs jusqu’au plafond. Les deux chambres se trouvent de l’autre côté du couloir, à l’écart du séjour, et la plus grande donne directement sur la terrasse."
  },
  "destaques": {
   "pt": [
@@ -21,17 +25,28 @@
    "Terrace along the full width of the house",
    "Living room and kitchen in one space",
    "Everything on one level, without steps"
+  ],
+  "es": [
+   "Terraza a todo lo ancho de la casa",
+   "Salón y cocina en un solo espacio",
+   "Todo en la misma planta, sin escalones"
+  ],
+  "fr": [
+   "Terrasse sur toute la largeur de la maison",
+   "Séjour et cuisine dans un même espace",
+   "Tout de plain-pied, sans marches"
   ]
  },
- "place": "Serra",
- "district": "Santarém",
- "lat": 39.6,
- "lng": -8.29,
+ "place": "Ferragudo",
+ "district": "Faro",
+ "lat": 37.125,
+ "lng": -8.52,
  "kind": "house",
  "beds": "T2",
  "floors": 1,
  "front": 225,
  "price": 345000,
+ "credito": true,
  "areaUtil": 79,
  "areaBruta": 96,
  "areaExt": 30,
@@ -143,7 +158,9 @@
    "pano": true,
    "nota": {
     "pt": "Imagem 360º de exemplo, captada noutro espaço.",
-    "en": "Sample 360º image, taken in a different place."
+    "en": "Sample 360º image, taken in a different place.",
+    "es": "Imagen 360º de ejemplo, tomada en otro lugar.",
+    "fr": "Image 360º d’exemple, prise dans un autre lieu."
    }
   }
  ],
@@ -341,7 +358,8 @@
  },
  "marca": {
   "nome": "Imobiliária Exemplo",
-  "ami": "00000"
+  "ami": "00000",
+  "assinatura": "Apresentação criada pela MakeIt"
  },
  "consultor": {
   "nome": "Consultor de exemplo",
@@ -350,19 +368,64 @@
  },
  "linguas": [
   "pt",
-  "en"
+  "en",
+  "es",
+  "fr"
  ],
  "perto": [
-  {
-   "nome": {
-    "pt": "Centro de Tomar",
-    "en": "Tomar town centre"
-   },
-   "lat": 39.6036,
-   "lng": -8.4153
-  }
+  {"cat": "praia", "nome": {"pt": "Praia da Angrinha"}, "lat": 37.12, "lng": -8.52222},
+  {"cat": "praia", "nome": {"pt": "Praia Grande"}, "lat": 37.11611, "lng": -8.51944},
+  {"cat": "praia", "nome": {"pt": "Praia do Molhe"}, "lat": 37.10962, "lng": -8.51999},
+  {"cat": "praia", "nome": {"pt": "Praia da Rocha"}, "lat": 37.11667, "lng": -8.53333},
+  {"cat": "praia", "nome": {"pt": "Praia do Pintadinho"}, "lat": 37.10786, "lng": -8.51886},
+  {"cat": "praia", "nome": {"pt": "Praia dos Caneiros"}, "lat": 37.10525, "lng": -8.51432},
+  {"cat": "restaurante", "nome": {"pt": "Port Arade"}, "lat": 37.12459, "lng": -8.51969},
+  {"cat": "restaurante", "nome": {"pt": "O Barril"}, "lat": 37.12466, "lng": -8.51958},
+  {"cat": "restaurante", "nome": {"pt": "Terra Cotta"}, "lat": 37.12472, "lng": -8.52059},
+  {"cat": "restaurante", "nome": {"pt": "Fim do Mundo"}, "lat": 37.12547, "lng": -8.5186},
+  {"cat": "restaurante", "nome": {"pt": "O Velho Novo"}, "lat": 37.12542, "lng": -8.51782},
+  {"cat": "restaurante", "nome": {"pt": "Restaurante Sueste"}, "lat": 37.12393, "lng": -8.52267},
+  {"cat": "restaurante", "nome": {"pt": "Restaurante Praia Grande"}, "lat": 37.11796, "lng": -8.52167},
+  {"cat": "supermercado", "nome": {"pt": "Continente Bom Dia"}, "lat": 37.13585, "lng": -8.52122},
+  {"cat": "supermercado", "nome": {"pt": "Lidl"}, "lat": 37.13463, "lng": -8.54603},
+  {"cat": "supermercado", "nome": {"pt": "Pingo Doce"}, "lat": 37.13382, "lng": -8.59112},
+  {"cat": "supermercado", "nome": {"pt": "Spar"}, "lat": 37.13967, "lng": -8.5382},
+  {"cat": "escola", "nome": {"pt": "Escola Básica de Ferragudo"}, "lat": 37.12168, "lng": -8.5149},
+  {"cat": "escola", "nome": {"pt": "Escola Básica Rio Arade"}, "lat": 37.13697, "lng": -8.51423},
+  {"cat": "escola", "nome": {"pt": "Escola Secundária Poeta António Aleixo"}, "lat": 37.12623, "lng": -8.54013},
+  {"cat": "escola", "nome": {"pt": "Escola de Hotelaria e Turismo de Portimão"}, "lat": 37.14419, "lng": -8.55335},
+  {"cat": "universidade", "nome": {"pt": "Instituto Piaget, campus de Silves"}, "lat": 37.19615, "lng": -8.43436},
+  {"cat": "hospital", "nome": {"pt": "Centro de Saúde de Portimão"}, "lat": 37.13807, "lng": -8.5452},
+  {"cat": "hospital", "nome": {"pt": "Hospital de São Camilo"}, "lat": 37.13869, "lng": -8.54535},
+  {"cat": "hospital", "nome": {"pt": "Hospital de Portimão"}, "lat": 37.15545, "lng": -8.5393},
+  {"cat": "farmacia", "nome": {"pt": "Farmácia Oliveira Martins"}, "lat": 37.12424, "lng": -8.51688},
+  {"cat": "farmacia", "nome": {"pt": "Farmácia Amparo"}, "lat": 37.13202, "lng": -8.53938},
+  {"cat": "transporte", "nome": {"pt": "Estação de Portimão", "en": "Portimão railway station", "es": "Estación de Portimão", "fr": "Gare de Portimão"}, "lat": 37.14465, "lng": -8.53749},
+  {"cat": "transporte", "nome": {"pt": "Estação de Estômbar-Lagoa", "en": "Estômbar-Lagoa railway station", "es": "Estación de Estômbar-Lagoa", "fr": "Gare d’Estômbar-Lagoa"}, "lat": 37.14344, "lng": -8.4855},
+  {"cat": "transporte", "nome": {"pt": "Gare Rodoviária de Portimão"}, "lat": 37.14712, "lng": -8.53493},
+  {"cat": "comercio", "nome": {"pt": "Aqua Portimão"}, "lat": 37.14708, "lng": -8.54411},
+  {"cat": "comercio", "nome": {"pt": "Portimão Retail Center"}, "lat": 37.14705, "lng": -8.54798},
+  {"cat": "golfe", "nome": {"pt": "Pestana Gramacho Golf Course"}, "lat": 37.1263, "lng": -8.49424},
+  {"cat": "golfe", "nome": {"pt": "Pestana Vale da Pinta Golf Course"}, "lat": 37.13449, "lng": -8.47409},
+  {"cat": "golfe", "nome": {"pt": "Pestana Alto Golf"}, "lat": 37.12551, "lng": -8.57016},
+  {"cat": "golfe", "nome": {"pt": "Penina Golf & Resort"}, "lat": 37.16431, "lng": -8.58271},
+  {"cat": "marina", "nome": {"pt": "Marina de Portimão"}, "lat": 37.11883, "lng": -8.52674},
+  {"cat": "marina", "nome": {"pt": "Porto de Recreio do Clube Naval de Portimão"}, "lat": 37.13069, "lng": -8.53334},
+  {"cat": "aeroporto", "nome": {"pt": "Aeroporto de Faro", "en": "Faro Airport", "es": "Aeropuerto de Faro", "fr": "Aéroport de Faro"}, "lat": 37.01695, "lng": -7.97043},
+  {"cat": "aeroporto", "nome": {"pt": "Aeródromo Municipal de Portimão"}, "lat": 37.14911, "lng": -8.58388},
+  {"cat": "estrada", "nome": {"pt": "Autoestrada A22, nó 5", "en": "A22 motorway, junction 5", "es": "Autopista A22, salida 5", "fr": "Autoroute A22, sortie 5"}, "lat": 37.17826, "lng": -8.53108}
  ],
  "creditos": [
+  [
+   "Locais",
+   "© contribuidores do OpenStreetMap, ODbL",
+   "https://www.openstreetmap.org/copyright"
+  ],
+  [
+   "Praias",
+   "Wikimedia Commons",
+   "https://commons.wikimedia.org/wiki/Category:Beaches_of_Faro_District"
+  ],
   [
    "Sala",
    "Shixart1985, CC BY 2.0",

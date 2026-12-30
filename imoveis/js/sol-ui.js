@@ -12,7 +12,7 @@ export const percurso = d => { const p = posicao(d); return [[5, '#c9b58a'], [11
 // Linhas do quadro: divisões quando há planta orientada, fachadas quando só se sabe a frente.
 export function linhas(d, plano, T, nome) {
   const pos = posicao(d);
-  if (plano?.rumo != null) { const ids = [...P.solPorDivisao(plano, S.dia(5, pos.lat, pos.lng)).keys()], ord = d.divisoes.filter(v => ids.includes(v.id) && !['wc', 'corredor', 'despensa', 'lavandaria', 'garagem'].includes(v.tipo)), mem = new Map();
+  if (plano?.rumo != null) { const ids = [...P.solPorDivisao(plano, S.dia(5, pos.lat, pos.lng)).keys()], ord = d.divisoes.filter(v => ids.includes(v.id) && !['wc', 'corredor', 'escadas', 'despensa', 'lavandaria', 'garagem'].includes(v.tipo)), mem = new Map();
     return ord.map(v => ({ id: v.id, nome: nome(v), sol: m => { if (!mem.has(m)) mem.set(m, P.solPorDivisao(plano, S.dia(m, pos.lat, pos.lng))); return mem.get(m).get(v.id) || []; } })); }
   if (d.front == null) return [];
   return [['solFrente', 0], ['solTras', 180], ['solEsq', 90], ['solDir', 270]].slice(0, d.kind === 'flat' ? 2 : 4).map(([k, a]) => { const r = (d.front + a) % 360; return { id: k, nome: T[k], rumo: r, sol: m => S.dia(m, pos.lat, pos.lng).filter(p => S.naFachada(p, r)) }; });
@@ -23,7 +23,7 @@ export function criarSol(d, plano, T, nome, { verNoModelo } = {}) {
   const xy = p => { const r = (90 - p.el) / 90 * 50, a = p.az * Math.PI / 180; return [Math.sin(a) * r, -Math.cos(a) * r]; }, linha = m => 'M' + S.dia(m, pos.lat, pos.lng).map(p => xy(p).map(v => v.toFixed(2)).join()).join('L');
   const cam = s('path', { class: 'cam' }), raio = s('line', { class: 'raio', x2: 0, y2: 0 }), bola = s('circle', { class: 'bola', r: 3.2 });
   let casa = null;
-  if (plano?.rumo != null) { const [a, b, c, e] = P.caixa(plano.divisoes.map(q => q.poligono)), k = 19 / Math.max(c - a, e - b); casa = desenhar(plano, { margem: 0 }).firstChild; casa.setAttribute('class', 'pl'); casa.setAttribute('transform', `rotate(${plano.rumo}) scale(${k}) translate(${-(a + c) / 2} ${-(b + e) / 2})`); }
+  if (plano?.rumo != null) { const [a, b, c, e] = P.caixa(plano.divisoes.map(q => q.poligono)), k = 19 / Math.max(c - a, e - b); casa = desenhar(P.doPiso(plano, P.pisos(plano)[0]), { margem: 0 }).firstChild; casa.setAttribute('class', 'pl'); casa.setAttribute('transform', `rotate(${plano.rumo}) scale(${k}) translate(${-(a + c) / 2} ${-(b + e) / 2})`); }
   else if (d.front != null) casa = s('g', { transform: `rotate(${d.front})` }, s('path', { d: 'M-7 -5H7V5H-7Z', fill: '#ffffff24', stroke: '#f3efe6', 'stroke-width': .7 }), s('path', { d: 'M-4 -5H4', stroke: '#f0c56a', 'stroke-width': 1.8 }));
   const ceu = s('svg', { class: 'ceu', viewBox: '-60 -60 120 120', role: 'img', 'aria-label': T.solH }, [50, 33.3, 16.7].map(r => s('circle', { class: 'an', r })), s('path', { class: 'ext', d: linha(5) }), s('path', { class: 'ext', d: linha(11) }), casa, cam, raio, bola,
     T.pontos.map((t, i) => s('text', { x: [0, 56, 0, -56][i], y: [-53, 3, 59, 3][i] }, t)), [[5, T.verao, 3, 0], [11, T.inverno, 1, 6]].map(([m, t, dx, dy]) => { const c = xy(S.dia(m, pos.lat, pos.lng).find(q => q.h >= 10.5)); return s('text', { class: 'p', x: c[0] + dx, y: c[1] + dy, style: 'text-anchor:start' }, t); }));

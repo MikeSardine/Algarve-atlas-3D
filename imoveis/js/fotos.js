@@ -35,7 +35,7 @@ export function melhorCapa(fotos, divisoes) {
   const nota = f => { const t = divisoes.find(d => d.id === f.div)?.tipo; return (PESO[t] || 1) * 1.2 + (f.w > f.h * 1.2 ? 8 : 0) + Math.min(6, Math.log2(1 + (f.nitidez || 0) / 20)) - Math.abs((f.luz ?? 125) - 130) / 18 - avisos(f, fotos).length * 6; };
   return fotos.filter(f => !f.pano).reduce((a, b) => !a || nota(b) > nota(a) ? b : a, null);
 }
-const ORDEM = ['fachada', 'vista', 'hall', 'sala', 'cozinha', 'suite', 'quarto', 'wc', 'escritorio', 'varanda', 'terraco', 'piscina', 'jardim', 'corredor', 'lavandaria', 'despensa', 'garagem', 'outro'];
+const ORDEM = ['fachada', 'vista', 'hall', 'sala', 'cozinha', 'suite', 'quarto', 'wc', 'escritorio', 'varanda', 'terraco', 'piscina', 'jardim', 'corredor', 'escadas', 'lavandaria', 'despensa', 'garagem', 'outro'];
 export function ordenar(d) { const p = v => ORDEM.indexOf(v.tipo); d.divisoes = [...d.divisoes].sort((a, b) => p(a) - p(b)); const q = f => { const i = d.divisoes.findIndex(v => v.id === f.div); return i < 0 ? 99 : i; }; d.fotos = [...d.fotos].sort((a, b) => q(a) - q(b) || (b.id === d.capa) - (a.id === d.capa)); }
 // O que falta fotografar, pelas divisões que o próprio agente declarou.
 export function emFalta(d, nQuartos) {
