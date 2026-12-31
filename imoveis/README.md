@@ -29,6 +29,7 @@ Os rascunhos ficam no IndexedDB do browser do agente. Não são publicados nem p
 - `js/pagina.js`: página do comprador. `js/estudio.js`: os cinco passos.
 - `js/mobilar.js` decide onde fica cada móvel a partir da planta (sem DOM, com testes) e `js/mobilia.js` constrói as peças. São uma sugestão ilustrativa e a página di-lo. Modelos e texturas em `modelos/` são da Poly Haven (CC0): ceramic_vase_01, modern_arm_chair_01, modern_ceiling_lamp_01, modern_coffee_table_01, potted_plant_01, 02 e 04, wooden_bowl_01, outdoor_table_chair_set_01, rough_linen, oak_veneer_01, marble_01. Vieram de cópias no GitHub, simplificados e comprimidos.
 - O separador "Sala realista" aparece com `"sala": true` no `imovel.json` e abre a pasta `../sala/`.
+- `renders` no `imovel.json` (mesma forma das `fotos`): imagens geradas em Blender a partir da planta. Têm secção própria, separada das fotografias, e a página diz que são ilustrativas. Fazem-se com `blender/`, ver o README dessa pasta.
 - `js/mapa3d.js`: mapa 3D da zona (MapLibre e OpenFreeMap, sem chave), com relevo e edifícios de dados abertos. Se não abrir, a página mostra o mapa plano. Os tempos são estimados pela distância (`tempos` em `js/dados.js`).
 - `js/credito.js`: simulador de crédito para o comprador. Só aparece com `"credito": true`. É indicativo e não inclui impostos.
 - Línguas: português e inglês sempre; espanhol e francês quando a ficha tem o título nessa língua. O teste confirma que as quatro têm os mesmos textos.

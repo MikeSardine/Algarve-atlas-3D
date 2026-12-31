@@ -164,6 +164,13 @@
    }
   }
  ],
+ "renders": [
+  {"id": "r-maquete", "src": "./maquete/maquete.webp", "mini": "./maquete/maquete-mini.webp", "w": 1600, "h": 1000},
+  {"id": "r-sala", "src": "./maquete/sala.webp", "mini": "./maquete/sala-mini.webp", "w": 1600, "h": 1000, "div": "sala"},
+  {"id": "r-cozinha", "src": "./maquete/cozinha.webp", "mini": "./maquete/cozinha-mini.webp", "w": 1600, "h": 1000, "div": "cozinha"},
+  {"id": "r-quarto1", "src": "./maquete/quarto1.webp", "mini": "./maquete/quarto1-mini.webp", "w": 1600, "h": 1000, "div": "quarto1"},
+  {"id": "r-terraco", "src": "./maquete/terraco.webp", "mini": "./maquete/terraco-mini.webp", "w": 1600, "h": 1000, "div": "terraco"}
+ ],
  "capa": "sala2",
  "planta": {
   "rumo": 45,
