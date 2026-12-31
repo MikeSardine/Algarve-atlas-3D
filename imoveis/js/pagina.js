@@ -13,7 +13,7 @@ const CRED = { parte: 20, anos: 30, taxa: 3.5, cenarios: [], pedido: null };
 const nome = v => v?.id === '' ? T.tipos.outro : v ? nomeDivisao(v, D.divisoes, L) : '';
 const div = id => D.divisoes.find(v => v.id === id);
 const tr = o => o?.[L] || o?.pt || '';
-const legenda = f => [f.pano && T.tPano, div(f.div) ? nome(div(f.div)) : tr(D.title)].filter(Boolean).join(', ');
+const legenda = f => [f.render && T.renL, f.pano && T.tPano, div(f.div) ? nome(div(f.div)) : tr(D.title)].filter(Boolean).join(', ');
 const ir = id => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 let tAviso; function aviso(t) { $('.aviso')?.remove(); document.body.append(h('div', { class: 'aviso', role: 'status' }, t)); clearTimeout(tAviso); tAviso = setTimeout(() => $('.aviso')?.remove(), 3500); }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); } catch { const a = h('textarea', { style: 'position:fixed;opacity:0' }, t); document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } }
@@ -192,13 +192,14 @@ function desenharPagina() {
     h('main', { id: 'conteudo' }, h('section', { 'aria-label': T.descH, style: 'padding-block:0' }, h('dl', { class: 'dados' }, dados.map(([i, t, v]) => h('div', {}, icone(i), h('dt', {}, t), h('dd', {}, String(v)))))), palco.sec,
       (tx || hi.length || extra.length) ? h('section', { class: 'casa' }, h('div', {}, h('h2', {}, T.descH), hi.length ? h('ul', {}, hi.map(x => h('li', {}, x))) : ''), h('div', {}, tx && h('p', { class: 'corpo', lang: L !== 'pt' && !D.desc?.[L] ? 'pt' : null }, tx), L !== 'pt' && tx && !D.desc?.[L] && h('p', { class: 'nota' }, T.orig), extra.length ? h('p', { class: 'extra' }, extra.join('. ') + '.') : '', url(D.certificado) && h('p', { style: 'margin-top:14px' }, h('a', { href: url(D.certificado), target: '_blank', rel: 'noopener' }, T.certificado)))) : '',
       todas.length ? h('section', { class: 'galeria', id: 'galeria' }, h('div', { class: 'cab' }, h('h2', {}, T.galH), h('button', { class: 'bt', onclick: () => abrirTodas(gs, T, nome, legenda) }, T.todas(todas.length))), h('div', { class: 'mosaico' }, [f, ...todas.filter(x => x !== f)].filter(Boolean).slice(0, todas.length >= 5 ? 5 : 1).map(x => h('button', { 'aria-label': legenda(x), onclick: () => abrirFoto(todas, todas.indexOf(x), T, legenda) }, h('img', { src: x.src, alt: '', loading: 'lazy' }))))) : '',
+      D.renders.length ? h('section', { class: 'galeria', id: 'renders' }, h('div', { class: 'cab' }, h('div', {}, h('h2', {}, T.renH), h('p', { class: 'nota' }, T.renP))), h('div', { class: 'mosaico' }, D.renders.slice(0, D.renders.length >= 5 ? 5 : 1).map((x, i) => h('button', { 'aria-label': legenda(x), onclick: () => abrirFoto(D.renders, i, T, legenda) }, h('img', { src: x.src, alt: '', loading: 'lazy' }))))) : '',
       plano ? secPlanta() : '', solUI.el, D.place ? secLocal() : '', D.price && D.credito ? secCredito() : '', secContacto()),
     h('footer', {}, h('strong', {}, M.nome || ''), M.ami && h('span', {}, `${T.ami} ${M.ami}`), M.assinatura && h('span', {}, M.assinatura), D.exemplo && h('span', {}, T.exemplo), D.creditos?.length ? h('details', {}, h('summary', {}, T.creditos), h('ul', {}, D.creditos.map(([a, q, u]) => h('li', {}, a + ': ', /^https:/.test(u) ? h('a', { href: u, rel: 'noopener', target: '_blank' }, q) : q)))) : ''), menu);
   new IntersectionObserver(([e]) => menu.classList.toggle('on', !e.isIntersecting), { rootMargin: '-35% 0px 0px' }).observe(chefe);
 }
 
 try {
-  D = await carregar(); for (const f of D.fotos) { f.src = url(f.src); f.mini = url(f.mini); } D.fotos = D.fotos.filter(f => f.src); plano = planta(D);
+  D = await carregar(); D.renders = (D.renders || []).map(f => ({ ...f, render: true })); for (const f of [...D.fotos, ...D.renders]) { f.src = url(f.src); f.mini = url(f.mini); } D.fotos = D.fotos.filter(f => f.src); D.renders = D.renders.filter(f => f.src); plano = planta(D);
   try { L = localStorage.getItem('lingua'); } catch { /* sem armazenamento */ } const ls = linguas(D); if (!ls.includes(L)) L = ls.find(l => navigator.language?.toLowerCase().startsWith(l)) || (ls.includes('en') ? 'en' : 'pt');
   desenharPagina(); document.documentElement.dataset.pronto = '1';
 } catch (e) { console.warn(e); T = TEXTOS[/^pt/i.test(navigator.language) ? 'pt' : 'en']; document.title = T.erroH; document.body.replaceChildren(h('section', { class: 'erro' }, h('h1', { style: 'font-size:clamp(40px,7vw,72px)' }, T.erroH), h('p', {}, T.erroP))); }
